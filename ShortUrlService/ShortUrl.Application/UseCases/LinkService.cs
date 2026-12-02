@@ -176,49 +176,5 @@ namespace ShortUrl.Application.Services
             _logger.LogInformation("[МЕТОД GetShortenAsync] КОРОТКИЙ КОД УСПЕШНО НАЙДЕН ДЛЯ ССЫЛКИ {LongUrl}", longurl);
             return shortcode;
         }
-
-        public async Task<string> MakeRedirectAsync(string shortcode, HeadersDTO headersDTO, CancellationToken cancellationToken)
-        {
-            if (string.IsNullOrEmpty(shortcode))
-            {
-                _logger.LogWarning("[МЕТОД MakeRedirectAsync] КОРОТКИЙ КОД ПРИШЕЛ ПУСТЫМ {ShortCode}", shortcode);
-                return string.Empty;
-            }
-
-            var link = await _linkRepository.GetLinkByShortCodeAsync(shortcode);
-            if (link == null)
-            {
-                _logger.LogWarning("[МЕТОД MakeRedirectAsync] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} не найдена", shortcode);
-                return string.Empty;
-            }
-
-            var click = await _clickRepository.CreateEmptyClickByLinkIdAsync(link.Id);
-
-            var redirectDTO = new RedirectDTO(
-                headersDTO, 
-                click
-            );
-
-            await _channelTask.ChannelWriteAsync(redirectDTO, cancellationToken);
-
-            var uriBuilder = new UriBuilder(link.LongUrl);
-            var query = HttpUtility.ParseQueryString(uriBuilder.Query);
-
-            if(headersDTO.clientContext.UtmSource != null) query["utm_source"] = headersDTO.clientContext.UtmSource;
-            
-            if(headersDTO.clientContext.UtmMedium != null) query["utm_medium"] = headersDTO.clientContext.UtmMedium;
-
-            if(headersDTO.clientContext.UtmCampaign != null) query["utm_campaign"] = headersDTO.clientContext.UtmCampaign;
-
-            uriBuilder.Query = query.ToString();
-            var longurl = uriBuilder.ToString();
-
-            string encodedLongUrl = WebUtility.UrlEncode(longurl);
-            string encodedShortcode = WebUtility.UrlEncode(shortcode);
-
-            _logger.LogInformation("[МЕТОД MakeRedirectAsync] РЕДИРЕКТ УСПЕШНО ВЫПОЛНЕН");
-            string redirectUrl = $"/redirect.html?longurl={encodedLongUrl}&shortcode={encodedShortcode}&clickid={click.Id}";
-            return redirectUrl;
-        }
     }
 }

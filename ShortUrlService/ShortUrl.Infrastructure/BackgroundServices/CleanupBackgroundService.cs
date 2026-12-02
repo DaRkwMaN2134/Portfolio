@@ -32,11 +32,22 @@ namespace ShortUrl.Infrastructure.BackgroundServices
                     var userrep = scope.ServiceProvider.GetRequiredService<IUserRepository>();
                     await userrep.CleanupAnonymousUsersAsync();
                 }
-                catch(Exception ex)
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (Exception ex)
                 {
                     _logger.LogError(ex, "[СЕРВИС CleanupAnonymousUserService] ОШИБКА АВТООЧИСТКИ");
                 }
-                await Task.Delay(TimeSpan.FromDays(1), stoppingToken);
+                try
+                {
+                    await Task.Delay(TimeSpan.FromDays(1), stoppingToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
             }
         }
     }
@@ -57,16 +68,29 @@ namespace ShortUrl.Infrastructure.BackgroundServices
             {
                 try
                 {
-                    using var scope = _scopeFactory.CreateAsyncScope();
+                    await using var scope = _scopeFactory.CreateAsyncScope();
                     var clientinfoparser = scope.ServiceProvider.GetRequiredService<IClientInfoParser>();
                     clientinfoparser.CleanupDetectorCache();
 
                 }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
+                }
+
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "[СЕРВИС CleanupDetectorCacheService] ОШИБКА АВТООЧИСТКИ");
                 }
-                await Task.Delay(TimeSpan.FromDays(1), stoppingToken);
+
+                try
+                {
+                    await Task.Delay(TimeSpan.FromDays(1), stoppingToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    break;
+                }
             }
         }
     }

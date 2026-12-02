@@ -12,6 +12,9 @@
 
   <ItemGroup>
     <PackageReference Include="DeviceDetector.NET" Version="6.5.2" />
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="MediatR" Version="12.5.0" />
   </ItemGroup>
 
 </Project>

@@ -1,9 +1,11 @@
 ﻿using DeviceDetectorNET;
+using MediatR;
 using Microsoft.AspNetCore.Components.RenderTree;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Primitives;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Services;
+using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
 using System;
@@ -11,6 +13,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Text;
 using UAParser;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace ShortUrl.Presentation
 {
@@ -48,8 +51,8 @@ namespace ShortUrl.Presentation
 
         }
 
-        private static async Task<IResult> RedirectEndpoint(string shortcode, LinkService linkservice, HttpContext context, 
-            CancellationToken cancellationToken)
+        private static async Task<IResult> RedirectEndpoint(string shortcode, HttpContext context, 
+            CancellationToken cancellationToken, ISender sender)
         {
             var userAgent = context.Request.Headers.UserAgent.ToString();
             var headers = context.Request.Headers.ToDictionary(
@@ -71,7 +74,12 @@ namespace ShortUrl.Presentation
                 clientContext
             );
 
-            var redirectUrl = await linkservice.MakeRedirectAsync(shortcode, headersDTO, cancellationToken);
+            var request = new RedirectCommand(
+                shortcode,
+                headersDTO
+            );
+
+            var redirectUrl = await sender.Send(request, cancellationToken);
             if (string.IsNullOrEmpty(redirectUrl)) return Results.NotFound();
             return Results.Redirect(redirectUrl);
         }
