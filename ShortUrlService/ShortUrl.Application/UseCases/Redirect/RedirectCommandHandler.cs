@@ -33,7 +33,7 @@ namespace ShortUrl.Application.UseCases.Redirect
             var link = await _linkRepository.GetLinkByShortCodeAsync(request.shortcode);
             if (link == null)
             {
-                _logger.LogWarning("[МЕТОД MakeRedirectAsync] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} не найдена", request.shortcode);
+                _logger.LogWarning("[RedirectCommandHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} не найдена", request.shortcode);
                 return string.Empty;
             }
 
@@ -61,7 +61,7 @@ namespace ShortUrl.Application.UseCases.Redirect
             string encodedLongUrl = WebUtility.UrlEncode(longurl);
             string encodedShortcode = WebUtility.UrlEncode(request.shortcode);
 
-            _logger.LogInformation("[МЕТОД MakeRedirectAsync] РЕДИРЕКТ УСПЕШНО ВЫПОЛНЕН");
+            _logger.LogInformation("[RedirectCommandHandler] РЕДИРЕКТ УСПЕШНО ВЫПОЛНЕН");
             string redirectUrl = $"/redirect.html?longurl={encodedLongUrl}&shortcode={encodedShortcode}&clickid={click.Id}";
             return redirectUrl;
         }

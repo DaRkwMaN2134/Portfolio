@@ -12,6 +12,7 @@ using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
 using ShortUrl.Application.Services;
 using ShortUrl.Application.UseCases.Redirect;
+using ShortUrl.Application.UseCases.Shorten;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
 using ShortUrl.Infrastructure;
@@ -42,13 +43,16 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.InstanceName = "ShortUrl_";
 });
 
-var applicationAssembly = typeof(RedirectCommand).Assembly;
+var Assembly1 = typeof(RedirectCommand).Assembly;
+var Assembly2 = typeof(ShortenCommandHandler).Assembly;
 
-builder.Services.AddValidatorsFromAssembly(applicationAssembly);
+builder.Services.AddValidatorsFromAssembly(Assembly1);
+builder.Services.AddValidatorsFromAssembly(Assembly2);
 
 builder.Services.AddMediatR(cfg =>
 {
-    cfg.RegisterServicesFromAssembly(applicationAssembly);
+    cfg.RegisterServicesFromAssembly(Assembly1);
+    cfg.RegisterServicesFromAssembly(Assembly2);
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 

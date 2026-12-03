@@ -6,11 +6,13 @@ using Microsoft.Extensions.Primitives;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Services;
 using ShortUrl.Application.UseCases.Redirect;
+using ShortUrl.Application.UseCases.Shorten;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Reflection;
 using System.Text;
 using UAParser;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
@@ -38,17 +40,23 @@ namespace ShortUrl.Presentation
             return Results.Ok(buffer);
         }
 
-        private static async Task<IResult> ShortenEndpoint(UrlRequest request, LinkService linkservice, HttpContext context)
+        private static async Task<IResult> ShortenEndpoint(UrlRequest urlrequest, HttpContext context, 
+            CancellationToken cancellationToken, ISender sender)
         {
             if (context.Items["DeviceId"] == null) return Results.BadRequest();
             var deviceid = context.Items["DeviceId"].ToString();
 
-            var shortcode = await linkservice.GetShortenAsync(deviceid, request.LongUrl);
+            var request = new ShortenCommand(
+                deviceid,
+                urlrequest.LongUrl
+            );
+
+            var shortcode = await sender.Send(request, cancellationToken);
+
             var baseUrl = $"{context.Request.Scheme}://{context.Request.Host}";
             if (string.IsNullOrEmpty(shortcode)) return Results.Problem();
 
             return Results.Ok(new { ShortUrl = $"{baseUrl}/s/{shortcode}" });
-
         }
 
         private static async Task<IResult> RedirectEndpoint(string shortcode, HttpContext context, 
@@ -80,6 +88,7 @@ namespace ShortUrl.Presentation
             );
 
             var redirectUrl = await sender.Send(request, cancellationToken);
+
             if (string.IsNullOrEmpty(redirectUrl)) return Results.NotFound();
             return Results.Redirect(redirectUrl);
         }

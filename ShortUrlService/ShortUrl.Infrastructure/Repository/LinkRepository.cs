@@ -40,7 +40,7 @@ namespace ShortUrl.Infrastructure.Repository
             }
             else
             {
-                _logger.LogInformation("[МЕТОД CreateLinkAsync] КОРОТКИЙ КОД {ShortCode} УЖЕ СУЩЕСТВУЕТ У ДРУГОГО ПОЛЬЗОВАТЕЛЯ", shortcode);
+                _logger.LogInformation("[LinkRepository] КОРОТКИЙ КОД {ShortCode} УЖЕ СУЩЕСТВУЕТ У ДРУГОГО ПОЛЬЗОВАТЕЛЯ", shortcode);
                 return null;
             }
         }
@@ -58,7 +58,7 @@ namespace ShortUrl.Infrastructure.Repository
 
             else
             {
-                _logger.LogInformation("[МЕТОД GetLongUrlAsync] ОСНОВНАЯ ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", shortcode);
+                _logger.LogInformation("[LinkRepository] ОСНОВНАЯ ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", shortcode);
                 return string.Empty;
             }
         }
@@ -76,7 +76,7 @@ namespace ShortUrl.Infrastructure.Repository
 
             else
             {
-                _logger.LogInformation("[МЕТОД GetShortCodeAsync] КОРОТКИЙ КОД ПО ОСНОВНОЙ ССЫЛКЕ {LongUrl} НЕ БЫЛ НАЙДЕН", url);
+                _logger.LogInformation("[LinkRepository] КОРОТКИЙ КОД ПО ОСНОВНОЙ ССЫЛКЕ {LongUrl} НЕ БЫЛ НАЙДЕН", url);
                 return string.Empty;
             }
         }
@@ -93,7 +93,7 @@ namespace ShortUrl.Infrastructure.Repository
 
             else
             {
-                _logger.LogInformation("[МЕТОД GetUserLinkAsync] КОРОТКИЙ КОД ССЫЛКИ {LongUrl} У ПОЛЬЗОВАТЕЛЯ ПО DEVICE ID {DeviceId} НЕ БЫЛ НАЙДЕН", url, deviceid);
+                _logger.LogInformation("[LinkRepository] КОРОТКИЙ КОД ССЫЛКИ {LongUrl} У ПОЛЬЗОВАТЕЛЯ ПО DEVICE ID {DeviceId} НЕ БЫЛ НАЙДЕН", url, deviceid);
                 return null;
             }
         }
