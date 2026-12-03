@@ -46,7 +46,7 @@ namespace ShortUrl.Application.UseCases.Shorten
             return shortcode;
         }
 
-        public async Task<string> ShortenLinkAsync(string longurl, User creator)
+        private async Task<string> ShortenLinkAsync(string longurl, User creator)
         {
             string shortcode = string.Empty;
             var existlink = await _linkRepository.GetUserLinkAsync(longurl, creator.DeviceId);
@@ -97,7 +97,7 @@ namespace ShortUrl.Application.UseCases.Shorten
         }
 
 
-        public string CreateShortenLink(string longurl, string? salt)
+        private string CreateShortenLink(string longurl, string? salt)
         {
             if (salt != null)
             {

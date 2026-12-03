@@ -11,6 +11,7 @@ using ShortUrl.Application.Behaviors;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
 using ShortUrl.Application.Services;
+using ShortUrl.Application.UseCases.Analitycs;
 using ShortUrl.Application.UseCases.Buffer;
 using ShortUrl.Application.UseCases.ClickUpdate;
 using ShortUrl.Application.UseCases.Redirect;
@@ -51,6 +52,7 @@ var Assembly2 = typeof(ShortenCommand).Assembly;
 var Assembly3 = typeof(BufferQuery).Assembly;
 var Assembly4 = typeof(ClickUpdateCommand).Assembly;
 var Assembly5 = typeof(UserUpdateCommand).Assembly;
+var Assembly6 = typeof(AnalytycsQuery).Assembly;
 
 
 builder.Services.AddValidatorsFromAssembly(Assembly1);
@@ -58,6 +60,7 @@ builder.Services.AddValidatorsFromAssembly(Assembly2);
 builder.Services.AddValidatorsFromAssembly(Assembly3);
 builder.Services.AddValidatorsFromAssembly(Assembly4);
 builder.Services.AddValidatorsFromAssembly(Assembly5);
+builder.Services.AddValidatorsFromAssembly(Assembly6);
 
 builder.Services.AddMediatR(cfg =>
 {
@@ -66,6 +69,7 @@ builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssembly(Assembly3);
     cfg.RegisterServicesFromAssembly(Assembly4);
     cfg.RegisterServicesFromAssembly(Assembly5);
+    cfg.RegisterServicesFromAssembly(Assembly6);
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 
@@ -91,7 +95,6 @@ builder.Services.AddScoped<ILinkRepository, LinkRepository>();
 builder.Services.AddScoped<IClickRepository, ClickRepository>();
 
 builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<LinkService>();
 builder.Services.AddScoped<ClickService>();
 
 

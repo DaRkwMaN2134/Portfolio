@@ -1,4 +1,6 @@
-﻿using ShortUrl.Application.Services;
+﻿using MediatR;
+using ShortUrl.Application.Services;
+using ShortUrl.Application.UseCases.Analitycs;
 using ShortUrl.Domain.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -13,11 +15,11 @@ namespace ShortUrl.Presentation
             app.MapGet("/shortcode/analytics", AnalitycsEndpoint);
         }
 
-        private static async Task<IResult> AnalitycsEndpoint(string shortcode, LinkService linkservice)
+        private static async Task<IResult> AnalitycsEndpoint(string shortcode, CancellationToken cancellationToken, ISender sender)
         {
-            if (shortcode == null) return Results.NotFound();
+            var request = new AnalytycsQuery(shortcode);
 
-            var analytics = await linkservice.GetAnalyticsAsync(shortcode);
+            var analytics = await sender.Send(request, cancellationToken);
 
             if (analytics == null) return Results.NotFound();
 

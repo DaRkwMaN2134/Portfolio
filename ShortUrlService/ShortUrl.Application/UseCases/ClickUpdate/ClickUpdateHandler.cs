@@ -41,7 +41,7 @@ namespace ShortUrl.Application.UseCases.ClickUpdate
             }
         }
 
-        public async Task<bool>UpdateExternalInfoForClick(ClickUpdateRequest data)
+        private async Task<bool>UpdateExternalInfoForClick(ClickUpdateRequest data)
         {
             var click = await _clickRepository.GetByIdAsync(data.clickid);
             if (click != null)
