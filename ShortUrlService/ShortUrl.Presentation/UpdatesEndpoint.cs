@@ -2,9 +2,10 @@
 using MediatR;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Services;
+using ShortUrl.Application.UseCases.ClickUpdate;
+using ShortUrl.Application.UseCases.UserUpdate;
 using ShortUrl.Domain.Interfaces;
 using UAParser;
-using ShortUrl.Application.UseCases.ClickUpdate;
 
 namespace ShortUrl.Presentation
 {
@@ -28,7 +29,8 @@ namespace ShortUrl.Presentation
             return Results.Ok();
         }
 
-        private static async Task<IResult> UserUpdateEndpoint(UserService userservice, UserUpdateRequest data,  HttpContext context)
+        private static async Task<IResult> UserUpdateEndpoint(UserUpdateRequest data,  HttpContext context,
+            CancellationToken cancellationToken, ISender sender)
         {
             if (context.Items["DeviceId"] == null) return Results.BadRequest();
             var deviceid = context.Items["DeviceId"].ToString();
@@ -37,13 +39,13 @@ namespace ShortUrl.Presentation
                 a => a.Key,
                 a => a.Value.ToArray().FirstOrDefault());
             
-
             var useragent = context.Request.Headers.UserAgent.ToString();
             var IpAddress = context.Connection.RemoteIpAddress?.ToString();
-
             var headersDTO = new HeadersDTO(useragent, headers, null);
 
-            var update = await userservice.UserUpdateAsync(deviceid, headersDTO, data, IpAddress);
+            var request = new UserUpdateCommand(deviceid, headersDTO, data, IpAddress);
+
+            var update = await sender.Send(request, cancellationToken);
 
             if(!update) return Results.NotFound();
 

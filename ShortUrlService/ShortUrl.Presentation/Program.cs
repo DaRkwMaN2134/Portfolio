@@ -15,6 +15,7 @@ using ShortUrl.Application.UseCases.Buffer;
 using ShortUrl.Application.UseCases.ClickUpdate;
 using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Application.UseCases.Shorten;
+using ShortUrl.Application.UseCases.UserUpdate;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
 using ShortUrl.Infrastructure;
@@ -49,11 +50,14 @@ var Assembly1 = typeof(RedirectCommand).Assembly;
 var Assembly2 = typeof(ShortenCommand).Assembly;
 var Assembly3 = typeof(BufferQuery).Assembly;
 var Assembly4 = typeof(ClickUpdateCommand).Assembly;
+var Assembly5 = typeof(UserUpdateCommand).Assembly;
+
 
 builder.Services.AddValidatorsFromAssembly(Assembly1);
 builder.Services.AddValidatorsFromAssembly(Assembly2);
 builder.Services.AddValidatorsFromAssembly(Assembly3);
 builder.Services.AddValidatorsFromAssembly(Assembly4);
+builder.Services.AddValidatorsFromAssembly(Assembly5);
 
 builder.Services.AddMediatR(cfg =>
 {
@@ -61,6 +65,7 @@ builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssembly(Assembly2);
     cfg.RegisterServicesFromAssembly(Assembly3);
     cfg.RegisterServicesFromAssembly(Assembly4);
+    cfg.RegisterServicesFromAssembly(Assembly5);
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 
