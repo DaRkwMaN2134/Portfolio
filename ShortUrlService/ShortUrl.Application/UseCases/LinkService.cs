@@ -56,23 +56,5 @@ namespace ShortUrl.Application.Services
             _logger.LogInformation("[МЕТОД GetAnalyticsAsync] АНАЛИТИКА УСПЕШНО БЫЛА НАЙДЕНА ДЛЯ ССЫЛКИ {LinkId}", linkid.Value);
             return analytics;
         }
-
-        public async Task<List<BufferDTO>> GetBufferAsync(string deviceid)
-        {
-            var links = await _linkRepository.GetUserBufferAsync(deviceid); // вынести в BufferDTO/LinkDTO
-
-
-            var buffer = links.Select(l => new BufferDTO
-            {
-                Id = l.Id,
-                CreatedAt = l.CreatedAt,
-                LongUrl = l.LongUrl,
-                ShortCode = l.ShortCode,
-                CreatorId = l.CreatorId
-            }).ToList();
-
-            _logger.LogInformation("[МЕТОД GetBufferAsync] БУФФЕР УСПЕШНО СОЗДАН ДЛЯ ПОЛЬЗОВАТЕЛЯ {DeviceId}", deviceid);
-            return buffer;
-        }
     }
 }

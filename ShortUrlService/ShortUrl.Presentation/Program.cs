@@ -11,6 +11,8 @@ using ShortUrl.Application.Behaviors;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
 using ShortUrl.Application.Services;
+using ShortUrl.Application.UseCases.Buffer;
+using ShortUrl.Application.UseCases.ClickUpdate;
 using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Application.UseCases.Shorten;
 using ShortUrl.Domain.Interfaces;
@@ -44,15 +46,21 @@ builder.Services.AddStackExchangeRedisCache(options =>
 });
 
 var Assembly1 = typeof(RedirectCommand).Assembly;
-var Assembly2 = typeof(ShortenCommandHandler).Assembly;
+var Assembly2 = typeof(ShortenCommand).Assembly;
+var Assembly3 = typeof(BufferQuery).Assembly;
+var Assembly4 = typeof(ClickUpdateCommand).Assembly;
 
 builder.Services.AddValidatorsFromAssembly(Assembly1);
 builder.Services.AddValidatorsFromAssembly(Assembly2);
+builder.Services.AddValidatorsFromAssembly(Assembly3);
+builder.Services.AddValidatorsFromAssembly(Assembly4);
 
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssembly(Assembly1);
     cfg.RegisterServicesFromAssembly(Assembly2);
+    cfg.RegisterServicesFromAssembly(Assembly3);
+    cfg.RegisterServicesFromAssembly(Assembly4);
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 

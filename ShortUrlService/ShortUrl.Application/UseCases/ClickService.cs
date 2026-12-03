@@ -44,25 +44,6 @@ namespace ShortUrl.Application.Services
             _logger.LogInformation("[МЕТОД CollectionInfoForClickAsync] ИНФОРМАЦИЯ О КЛИКЕ УСПЕШНО ОБНОВЛЕНА. Id КЛИКА: {ClickId}", click.Id);
         }
 
-        public async Task UpdateExternalInfoForClick(ClickUpdateRequest data)
-        {
-            var click = await _clickRepository.GetByIdAsync(data.clickid);
-            if (click != null)
-            {
-                click.Resolution = data.Resolution;
-                click.TimeZone = data.TimeZone;
-                click.DeviceLocalTime = data.DeviceLocalTime;
-                click.UtmSource = data.UtmSource;
-                click.UtmMedium = data.UtmMedium;
-                click.UtmCampaign = data.UtmCampaign;
-                await _clickRepository.UpdateClickAsync(click);
-                _logger.LogInformation("[МЕТОД UpdateExternalInfoForClick] ИНФОРМАЦИЯ О КЛИКЕ УСПЕШНО ОБНОВЛЕНА. Id КЛИКА: {ClickId}", click.Id);
-            }
-            else
-            {
-                _logger.LogWarning("[МЕТОД UpdateExternalInfoForClick] КЛИК НЕ БЫЛ НАЙДЕН");
-            }
-        }
         public async Task<AnalyticsResponseDTO> ClickAnalitycsAsync(long linkid)
         {
             var clicks = await _clickRepository.GetClickAsync(linkid);   
@@ -87,23 +68,6 @@ namespace ShortUrl.Application.Services
             };
             _logger.LogInformation("[МЕТОД ClickAnalitycsAsync] АНАЛИТИКА О КЛИКЕ УСПЕШНО НАЙДЕНА");
             return analytics;
-        }
-
-        public async Task<bool> ClickUpdateAsync(ClickUpdateRequest data)
-        {
-            var linkid = await _linkRepository.GetLinkIdByShortCodeAsync(data.Shortcode);
-
-            if (linkid != null)
-            {
-                await UpdateExternalInfoForClick(data);
-                _logger.LogInformation("[МЕТОД ClickUpdateAsync] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} БЫЛА НАЙДЕНА", data.Shortcode);
-                return true;
-            }
-            else
-            {
-                _logger.LogInformation("[МЕТОД ClickUpdateAsync] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", data.Shortcode);
-                return false;
-            }
         }
     }
 }

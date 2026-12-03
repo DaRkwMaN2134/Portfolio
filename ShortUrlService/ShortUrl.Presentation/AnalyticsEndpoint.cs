@@ -15,7 +15,7 @@ namespace ShortUrl.Presentation
 
         private static async Task<IResult> AnalitycsEndpoint(string shortcode, LinkService linkservice)
         {
-            if (shortcode == null) return Results.NotFound(); // добавил проверку на входные данные
+            if (shortcode == null) return Results.NotFound();
 
             var analytics = await linkservice.GetAnalyticsAsync(shortcode);
 

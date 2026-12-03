@@ -1,8 +1,10 @@
 ﻿using DeviceDetectorNET;
+using MediatR;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Services;
 using ShortUrl.Domain.Interfaces;
 using UAParser;
+using ShortUrl.Application.UseCases.ClickUpdate;
 
 namespace ShortUrl.Presentation
 {
@@ -14,11 +16,14 @@ namespace ShortUrl.Presentation
             app.MapPost("/api/user/update", UserUpdateEndpoint);
         }
 
-        private static async Task<IResult> ClickUpdateEndpoint(ClickUpdateRequest data, ClickService clickservice)
+        private static async Task<IResult> ClickUpdateEndpoint(ClickUpdateRequest data,
+            CancellationToken cancellationToken, ISender sender)
         {
-            var update = await clickservice.ClickUpdateAsync(data);
+            var request = new ClickUpdateCommand(data);
 
-            if(!update) return Results.NotFound();
+            var update = await sender.Send(request, cancellationToken);
+
+            if (!update) return Results.NotFound();
 
             return Results.Ok();
         }
@@ -36,11 +41,7 @@ namespace ShortUrl.Presentation
             var useragent = context.Request.Headers.UserAgent.ToString();
             var IpAddress = context.Connection.RemoteIpAddress?.ToString();
 
-            var headersDTO = new HeadersDTO(
-                useragent,
-                headers,
-                null
-                );
+            var headersDTO = new HeadersDTO(useragent, headers, null);
 
             var update = await userservice.UserUpdateAsync(deviceid, headersDTO, data, IpAddress);
 

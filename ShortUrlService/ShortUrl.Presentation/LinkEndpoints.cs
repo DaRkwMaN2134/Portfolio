@@ -5,6 +5,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Primitives;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Services;
+using ShortUrl.Application.UseCases.Buffer;
 using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Application.UseCases.Shorten;
 using ShortUrl.Domain.Interfaces;
@@ -29,13 +30,17 @@ namespace ShortUrl.Presentation
         }
 
 
-        private static async Task<IResult> BufferEndpoint(LinkService linkservice, HttpContext context)
+        private static async Task<IResult> BufferEndpoint(HttpContext context, 
+            CancellationToken cancellationToken, ISender sender)
         {
             if (context.Items["DeviceId"] == null) return Results.BadRequest();
             var deviceid = context.Items["DeviceId"].ToString();
 
 
-            var buffer = await linkservice.GetBufferAsync(deviceid); // вынести в BufferDTO/LinkDTO
+            var request = new BufferQuery(deviceid);
+
+
+            var buffer = await sender.Send(request, cancellationToken);
 
             return Results.Ok(buffer);
         }
@@ -46,10 +51,9 @@ namespace ShortUrl.Presentation
             if (context.Items["DeviceId"] == null) return Results.BadRequest();
             var deviceid = context.Items["DeviceId"].ToString();
 
-            var request = new ShortenCommand(
-                deviceid,
-                urlrequest.LongUrl
-            );
+
+            var request = new ShortenCommand(deviceid, urlrequest.LongUrl);
+
 
             var shortcode = await sender.Send(request, cancellationToken);
 
@@ -76,16 +80,10 @@ namespace ShortUrl.Presentation
                 context.Request?.Query?["utm_campaign"].FirstOrDefault()
             );
 
-            var headersDTO = new HeadersDTO(
-                userAgent,
-                headers,
-                clientContext
-            );
 
-            var request = new RedirectCommand(
-                shortcode,
-                headersDTO
-            );
+            var headersDTO = new HeadersDTO(userAgent, headers, clientContext);
+            var request = new RedirectCommand(shortcode, headersDTO);
+
 
             var redirectUrl = await sender.Send(request, cancellationToken);
 
