@@ -3,10 +3,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.Interfaces;
 using ShortUrl.Application.Services;
-using System;
-using System.Collections.Generic;
-using System.Reflection.PortableExecutable;
-using System.Text;
 using ShortUrl.Application.DTO;
 
 namespace ShortUrl.Infrastructure.BackgroundServices
@@ -68,7 +64,7 @@ namespace ShortUrl.Infrastructure.BackgroundServices
         public async Task HandleAsync(RedirectDTO redirectDTO, CancellationToken cancellationToken)
         {
             var info = await _infoParser.GetInfoAsync(redirectDTO.HeadersDTO);
-            await _clickService.CollectionInfoForClickAsync(redirectDTO.click, info, redirectDTO.HeadersDTO.clientContext);
+            await _clickService.CollectionInfoForClickAsync(redirectDTO.Click, info, redirectDTO.HeadersDTO.ClientContext);
         }
     }
 }

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using FluentValidation;
+﻿using FluentValidation;
 
 namespace ShortUrl.Application.UseCases.Redirect
 {
@@ -9,10 +6,10 @@ namespace ShortUrl.Application.UseCases.Redirect
     {
         public RedirectCommandValidator()
         {
-            RuleFor(x => x.shortcode)
+            RuleFor(x => x.ShortCode)
                 .NotEmpty().WithMessage("Короткий код (shortcode) не может быть пустым");
 
-            RuleFor(x => x.headersDTO)
+            RuleFor(x => x.HeadersDTO)
                 .NotNull().WithMessage("Объект headersDTO не может быть null");
         }
     }

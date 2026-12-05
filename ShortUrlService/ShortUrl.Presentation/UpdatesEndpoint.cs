@@ -1,11 +1,7 @@
-﻿using DeviceDetectorNET;
-using MediatR;
+﻿using MediatR;
 using ShortUrl.Application.DTO;
-using ShortUrl.Application.Services;
 using ShortUrl.Application.UseCases.ClickUpdate;
 using ShortUrl.Application.UseCases.UserUpdate;
-using ShortUrl.Domain.Interfaces;
-using UAParser;
 
 namespace ShortUrl.Presentation
 {
@@ -33,17 +29,17 @@ namespace ShortUrl.Presentation
             CancellationToken cancellationToken, ISender sender)
         {
             if (context.Items["DeviceId"] == null) return Results.BadRequest();
-            var deviceid = context.Items["DeviceId"].ToString();
+            var deviceId = context.Items["DeviceId"].ToString();
             
             var headers = context.Request.Headers.ToDictionary(
                 a => a.Key,
                 a => a.Value.ToArray().FirstOrDefault());
             
-            var useragent = context.Request.Headers.UserAgent.ToString();
-            var IpAddress = context.Connection.RemoteIpAddress?.ToString();
-            var headersDTO = new HeadersDTO(useragent, headers, null);
+            var userAgent = context.Request.Headers.UserAgent.ToString();
+            var ipAddress = context.Connection.RemoteIpAddress?.ToString();
+            var headersDTO = new HeadersDTO(userAgent, headers, null);
 
-            var request = new UserUpdateCommand(deviceid, headersDTO, data, IpAddress);
+            var request = new UserUpdateCommand(deviceId, headersDTO, data, ipAddress);
 
             var update = await sender.Send(request, cancellationToken);
 

@@ -1,11 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.DTO;
-using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Application.UseCases.Buffer
 {
@@ -21,7 +17,7 @@ namespace ShortUrl.Application.UseCases.Buffer
 
         public async Task<List<BufferDTO>> Handle(BufferQuery query, CancellationToken cancellationToken)
         {
-            var links = await _linkRepository.GetUserBufferAsync(query.deviceid);
+            var links = await _linkRepository.GetUserBufferAsync(query.DeviceId);
 
 
             var buffer = links.Select(l => new BufferDTO
@@ -33,7 +29,7 @@ namespace ShortUrl.Application.UseCases.Buffer
                 CreatorId = l.CreatorId
             }).ToList();
 
-            _logger.LogInformation("[BufferQueryHandler] БУФФЕР УСПЕШНО СОЗДАН ДЛЯ ПОЛЬЗОВАТЕЛЯ {DeviceId}", query.deviceid);
+            _logger.LogInformation("[BufferQueryHandler] БУФФЕР УСПЕШНО СОЗДАН ДЛЯ ПОЛЬЗОВАТЕЛЯ {DeviceId}", query.DeviceId);
             return buffer;
 
         }

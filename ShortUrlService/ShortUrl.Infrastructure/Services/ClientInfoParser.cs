@@ -1,15 +1,9 @@
 ﻿using DeviceDetectorNET;
 using DeviceDetectorNET.Cache;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 
 namespace ShortUrl.Infrastructure.Services
@@ -32,11 +26,11 @@ namespace ShortUrl.Infrastructure.Services
         }
         public async Task<ParserDTO?> GetInfoAsync(HeadersDTO headersDTO)
         {
-            if (string.IsNullOrEmpty(headersDTO.Useragent) || headersDTO.Headers == null) return null;
+            if (string.IsNullOrEmpty(headersDTO.UserAgent) || headersDTO.Headers == null) return null;
 
             var platform = headersDTO.Headers.FirstOrDefault(h => h.Key.Equals("sec-ch-ua-platform", StringComparison.OrdinalIgnoreCase)).Value ?? "unknown";
 
-            var key = headersDTO.Useragent + "|" + platform;
+            var key = headersDTO.UserAgent + "|" + platform;
 
             try
             {
@@ -52,15 +46,15 @@ namespace ShortUrl.Infrastructure.Services
             }
 
             var clientHints = ClientHints.Factory(headersDTO.Headers);
-            var uainfo = new DeviceDetector(headersDTO.Useragent, clientHints);
-            uainfo.SetCache(_detectorCache);
-            uainfo.Parse();
+            var uaInfo = new DeviceDetector(headersDTO.UserAgent, clientHints);
+            uaInfo.SetCache(_detectorCache);
+            uaInfo.Parse();
 
             var info = new ParserDTO
             {
-                Device = uainfo?.GetDeviceName(),
-                OS = uainfo?.GetOs()?.Match != null ? uainfo.GetOs().Match.Family.ToString() + " " + uainfo.GetOs().Match.Version : "Unknown",
-                Browser = uainfo?.GetBrowserClient()?.Match != null ? uainfo.GetBrowserClient().Match.Family.ToString() + " " + uainfo.GetBrowserClient().Match.Version : "Unknown"
+                Device = uaInfo?.GetDeviceName(),
+                OS = uaInfo?.GetOs()?.Match != null ? uaInfo.GetOs().Match.Family.ToString() + " " + uaInfo.GetOs().Match.Version : "Unknown",
+                Browser = uaInfo?.GetBrowserClient()?.Match != null ? uaInfo.GetBrowserClient().Match.Family.ToString() + " " + uaInfo.GetBrowserClient().Match.Version : "Unknown"
             };
 
             try

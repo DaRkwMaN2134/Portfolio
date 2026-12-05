@@ -1,8 +1,4 @@
 ﻿using ShortUrl.Application.Services;
-using ShortUrl.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Presentation
 {
@@ -17,17 +13,17 @@ namespace ShortUrl.Presentation
             _logger = logger;
         }
 
-        public async Task InvokeAsync(HttpContext context, UserService userservice)
+        public async Task InvokeAsync(HttpContext context, UserService userService)
         {
             context.Response.Headers["Accept-CH"] = "Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List";
             context.Response.Headers["Critical-CH"] = "Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List";
 
-            string? deviceid = context.Request.Cookies["DeviceId"];
-            if (deviceid != null)
+            string? deviceId = context.Request.Cookies["DeviceId"];
+            if (deviceId != null)
             {
-                if (Guid.TryParse(deviceid, out _) == true)
+                if (Guid.TryParse(deviceId, out _) == true)
                 {
-                    var user = await userservice.AnonymousUserLoginAsync(deviceid);
+                    var user = await userService.AnonymousUserLoginAsync(deviceId);
 
                     if (user == null)
                     {
@@ -35,13 +31,13 @@ namespace ShortUrl.Presentation
                         return;
                     }
 
-                    context.Items["DeviceId"] = deviceid;
+                    context.Items["DeviceId"] = deviceId;
                     await _next(context);
                 }
                 else
                 {
                     context.Response.StatusCode = 400;
-                    _logger.LogWarning("[DEVICE ID: {DeviceId} БЫЛ ПОДМЕНЕН]", deviceid);
+                    _logger.LogWarning("[DEVICE ID: {DeviceId} БЫЛ ПОДМЕНЕН]", deviceId);
                 }
             }
             else

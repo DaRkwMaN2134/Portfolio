@@ -1,16 +1,11 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.DTO;
-using ShortUrl.Application.Services;
-using ShortUrl.Application.UseCases.ClickUpdate;
 using ShortUrl.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Application.UseCases.Analitycs
 {
-    public class AnalytycsQueryHandler : IRequestHandler<AnalytycsQuery, AnalyticsResponseDTO>
+    public class AnalytycsQueryHandler : IRequestHandler<AnalyticsQuery, AnalyticsResponseDTO?>
     {
         private readonly IClickRepository _clickRepository;
         private readonly ILinkRepository _linkRepository;
@@ -22,27 +17,27 @@ namespace ShortUrl.Application.UseCases.Analitycs
             _logger = logger;
         }
 
-        public async Task<AnalyticsResponseDTO?> Handle(AnalytycsQuery request, CancellationToken cancellationToken)
+        public async Task<AnalyticsResponseDTO?> Handle(AnalyticsQuery request, CancellationToken cancellationToken)
         {
 
-            var linkid = await _linkRepository.GetLinkIdByShortCodeAsync(request.shortcode);
-            if (linkid == null)
+            var linkId = await _linkRepository.GetLinkIdByShortCodeAsync(request.ShortCode);
+            if (linkId == null)
             {
-                _logger.LogWarning("[AnalitycsQueryHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", request.shortcode);
+                _logger.LogWarning("[AnalitycsQueryHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", request.ShortCode);
                 return null;
             }
-            var analytics = await ClickAnalitycsAsync(linkid.Value);
-            _logger.LogInformation("[AnalitycsQueryHandler] АНАЛИТИКА УСПЕШНО БЫЛА НАЙДЕНА ДЛЯ ССЫЛКИ {LinkId}", linkid.Value);
+            var analytics = await ClickAnalitycsAsync(linkId.Value);
+            _logger.LogInformation("[AnalitycsQueryHandler] АНАЛИТИКА УСПЕШНО БЫЛА НАЙДЕНА ДЛЯ ССЫЛКИ {LinkId}", linkId.Value);
             return analytics;
         }
 
-        private async Task<AnalyticsResponseDTO> ClickAnalitycsAsync(long linkid)
+        private async Task<AnalyticsResponseDTO> ClickAnalitycsAsync(long linkId)
         {
-            var clicks = await _clickRepository.GetClickAsync(linkid);
+            var clicks = await _clickRepository.GetClickAsync(linkId);
             var analytics = new AnalyticsResponseDTO
             {
-                TotalClicks = clicks.clickount,
-                LastClicks = clicks.lastclick.Select(c => new ClickDTO
+                TotalClicks = clicks.ClickCount,
+                LastClicks = clicks.LastClick.Select(c => new ClickDTO
                 {
                     Id = c.Id,
                     CreatedAt = c.CreatedAt,
@@ -56,7 +51,7 @@ namespace ShortUrl.Application.UseCases.Analitycs
                     TimeZone = c.TimeZone,
                     DeviceLocalTime = c.DeviceLocalTime,
                 }).ToList(),
-                UniqueIps = clicks.uniqueip
+                UniqueIps = clicks.UniqueIp
             };
             return analytics;
         }

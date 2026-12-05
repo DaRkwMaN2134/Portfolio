@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using MediatR;
+﻿using MediatR;
 
 namespace ShortUrl.Application.UseCases.Shorten
 {
-    public record ShortenCommand(string deviceid, string longurl) : IRequest<string>;
+    public record ShortenCommand(string DeviceId, string LongUrl) : IRequest<string>;
 }

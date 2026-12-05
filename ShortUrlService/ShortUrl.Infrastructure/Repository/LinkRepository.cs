@@ -1,11 +1,7 @@
-﻿using DeviceDetectorNET.Parser.Device;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Infrastructure.Repository
 {
@@ -19,19 +15,19 @@ namespace ShortUrl.Infrastructure.Repository
             _logger = logger;
         }
 
-        public async Task<Link?> CreateLinkAsync(string longurl, string shortcode, User creator)
+        public async Task<Link?> CreateLinkAsync(string longUrl, string shortCode, User creator)
         {
-            if (string.IsNullOrEmpty(shortcode) || string.IsNullOrEmpty(longurl) || creator == null) return null;
+            if (string.IsNullOrEmpty(shortCode) || string.IsNullOrEmpty(longUrl) || creator == null) return null;
 
-            var link = await _dbContext.links.FirstOrDefaultAsync(l => l.ShortCode == shortcode);
+            var link = await _dbContext.links.FirstOrDefaultAsync(l => l.ShortCode == shortCode);
 
             if(link == null)
             {
                 link = new Link 
                 {
                     Creator = creator,
-                    LongUrl = longurl,
-                    ShortCode = shortcode,
+                    LongUrl = longUrl,
+                    ShortCode = shortCode,
                     CreatedAt = DateTime.UtcNow
                 };
                 _dbContext.links.Add(link);
@@ -40,25 +36,25 @@ namespace ShortUrl.Infrastructure.Repository
             }
             else
             {
-                _logger.LogInformation("[LinkRepository] КОРОТКИЙ КОД {ShortCode} УЖЕ СУЩЕСТВУЕТ У ДРУГОГО ПОЛЬЗОВАТЕЛЯ", shortcode);
+                _logger.LogInformation("[LinkRepository] КОРОТКИЙ КОД {ShortCode} УЖЕ СУЩЕСТВУЕТ У ДРУГОГО ПОЛЬЗОВАТЕЛЯ", shortCode);
                 return null;
             }
         }
 
-        public async Task<string> GetLongUrlAsync(string shortcode)
+        public async Task<string> GetLongUrlAsync(string shortCode)
         {
-            if (string.IsNullOrEmpty(shortcode)) return string.Empty;
+            if (string.IsNullOrEmpty(shortCode)) return string.Empty;
 
-            var longurl = await _dbContext.links
-                .Where(s => s.ShortCode == shortcode)
+            var longUrl = await _dbContext.links
+                .Where(s => s.ShortCode == shortCode)
                 .Select(s => s.LongUrl)
                 .FirstOrDefaultAsync();
 
-            if (longurl != null) return longurl;
+            if (longUrl != null) return longUrl;
 
             else
             {
-                _logger.LogInformation("[LinkRepository] ОСНОВНАЯ ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", shortcode);
+                _logger.LogInformation("[LinkRepository] ОСНОВНАЯ ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", shortCode);
                 return string.Empty;
             }
         }
@@ -67,12 +63,12 @@ namespace ShortUrl.Infrastructure.Repository
         {
             if (string.IsNullOrEmpty(url)) return string.Empty;
 
-            var shortcode = await _dbContext.links
+            var shortCode = await _dbContext.links
                 .Where(l => l.LongUrl == url)
                 .Select(l => l.ShortCode)
                 .FirstOrDefaultAsync();
 
-            if (shortcode != null) return shortcode;
+            if (shortCode != null) return shortCode;
 
             else
             {
@@ -81,43 +77,43 @@ namespace ShortUrl.Infrastructure.Repository
             }
         }
 
-        public async Task<Link?> GetUserLinkAsync(string url, string deviceid)
+        public async Task<Link?> GetUserLinkAsync(string url, string deviceId)
         {
-            if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(deviceid)) return null;
+            if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(deviceId)) return null;
 
             var link = await _dbContext.links
                 .AsNoTracking()
-                .FirstOrDefaultAsync(c => c.Creator != null && c.Creator.DeviceId == deviceid && c.LongUrl == url);
+                .FirstOrDefaultAsync(c => c.Creator != null && c.Creator.DeviceId == deviceId && c.LongUrl == url);
 
             if (link != null) return link;
 
             else
             {
-                _logger.LogInformation("[LinkRepository] КОРОТКИЙ КОД ССЫЛКИ {LongUrl} У ПОЛЬЗОВАТЕЛЯ ПО DEVICE ID {DeviceId} НЕ БЫЛ НАЙДЕН", url, deviceid);
+                _logger.LogInformation("[LinkRepository] КОРОТКИЙ КОД ССЫЛКИ {LongUrl} У ПОЛЬЗОВАТЕЛЯ ПО DEVICE ID {DeviceId} НЕ БЫЛ НАЙДЕН", url, deviceId);
                 return null;
             }
         }
 
-        public async Task<List<Link>> GetUserBufferAsync(string deviceid)
+        public async Task<List<Link>> GetUserBufferAsync(string deviceId)
         {
-            if (string.IsNullOrEmpty(deviceid)) return new List<Link>();
+            if (string.IsNullOrEmpty(deviceId)) return new List<Link>();
             var linkBuffer = await _dbContext.links
                 .AsNoTracking()
-                .Where(c => c.Creator != null && c.Creator.DeviceId == deviceid).OrderByDescending(l => l.Id).Take(3).ToListAsync();
+                .Where(c => c.Creator != null && c.Creator.DeviceId == deviceId).OrderByDescending(l => l.Id).Take(3).ToListAsync();
             return linkBuffer;
         }
 
-        public async Task<long?> GetLinkIdByShortCodeAsync(string shortcode)
+        public async Task<long?> GetLinkIdByShortCodeAsync(string shortCode)
         {
-            if (string.IsNullOrEmpty(shortcode)) return null;
+            if (string.IsNullOrEmpty(shortCode)) return null;
 
-            var linkid = await _dbContext.links
-                .Where(s => s.ShortCode == shortcode)
+            var linkId = await _dbContext.links
+                .Where(s => s.ShortCode == shortCode)
                 .Select(s => (long?)s.Id)
                 .FirstOrDefaultAsync();
-            if (linkid != null)
+            if (linkId != null)
             {
-                return linkid;
+                return linkId;
             }
             else
             {
@@ -125,11 +121,11 @@ namespace ShortUrl.Infrastructure.Repository
             }
         }
 
-        public async Task<Link?> GetLinkByShortCodeAsync(string shortcode)
+        public async Task<Link?> GetLinkByShortCodeAsync(string shortCode)
         {
-            if (string.IsNullOrEmpty(shortcode)) return null;
+            if (string.IsNullOrEmpty(shortCode)) return null;
 
-            var link = await _dbContext.links.FirstOrDefaultAsync(s => s.ShortCode == shortcode);
+            var link = await _dbContext.links.FirstOrDefaultAsync(s => s.ShortCode == shortCode);
             if (link != null)
             {
                 return link;

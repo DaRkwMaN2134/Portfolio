@@ -1,8 +1,4 @@
 ﻿using FluentValidation;
-using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Text;
 
 namespace ShortUrl.Application.UseCases.UserUpdate
 {
@@ -10,10 +6,10 @@ namespace ShortUrl.Application.UseCases.UserUpdate
     {
         public UserUpdateValidator()
         {
-            RuleFor(x => x.deviceid)
+            RuleFor(x => x.DeviceId)
             .NotEmpty();
 
-            RuleFor(x => x.headersDTO)
+            RuleFor(x => x.HeadersDTO)
                 .NotNull();
         }
     }

@@ -1,11 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.DTO;
-using ShortUrl.Application.UseCases.Shorten;
 using ShortUrl.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Application.UseCases.ClickUpdate
 {
@@ -23,27 +19,27 @@ namespace ShortUrl.Application.UseCases.ClickUpdate
 
         public async Task<bool> Handle(ClickUpdateCommand request, CancellationToken cancellationToken)
         {
-            var linkid = await _linkRepository.GetLinkIdByShortCodeAsync(request.data.Shortcode);
+            var linkid = await _linkRepository.GetLinkIdByShortCodeAsync(request.Data.ShortCode);
 
             if (linkid != null)
             {
-                var result = await UpdateExternalInfoForClick(request.data);
+                var result = await UpdateExternalInfoForClick(request.Data);
 
                 if (!result) return false;
 
-                _logger.LogInformation("[ClickUpdateHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} БЫЛА НАЙДЕНА", request.data.Shortcode);
+                _logger.LogInformation("[ClickUpdateHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} БЫЛА НАЙДЕНА", request.Data.ShortCode);
                 return true;
             }
             else
             {
-                _logger.LogInformation("[ClickUpdateHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", request.data.Shortcode);
+                _logger.LogInformation("[ClickUpdateHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", request.Data.ShortCode);
                 return false;
             }
         }
 
         private async Task<bool>UpdateExternalInfoForClick(ClickUpdateRequest data)
         {
-            var click = await _clickRepository.GetByIdAsync(data.clickid);
+            var click = await _clickRepository.GetByIdAsync(data.ClickId);
             if (click != null)
             {
                 click.Resolution = data.Resolution;

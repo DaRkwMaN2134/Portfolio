@@ -16,12 +16,7 @@ namespace ShortUrl.Tests
     {
         private readonly ITestOutputHelper _output;
         private readonly Mock<ILinkRepository> _linkRepoMock;
-        private readonly Mock<IClickRepository> _clickRepoMock;
-        private readonly Mock<ClickService> _clickServiceMock;
         private readonly Mock<IUserRepository> _userRepoMock;
-        private readonly Mock<IClientInfoParser> _clientParserMock;
-        private readonly Mock<ILogger<ClickService>> _loggerClickMock;
-        private readonly Mock<IBackgroundChannelTask<RedirectDTO>> _channelTaskMock;
         private readonly ShortenCommandHandler _shortenCommandHandler;
         private readonly Mock<ILogger<ShortenCommandHandler>> _loggerShortenCommandHandlerMock;
         public ShortenCase_Test(ITestOutputHelper output)
@@ -29,12 +24,7 @@ namespace ShortUrl.Tests
             _output = output;
 
             _linkRepoMock = new Mock<ILinkRepository>();
-            _clickRepoMock = new Mock<IClickRepository>();
-            _loggerClickMock = new Mock<ILogger<ClickService>>();
-            _clickServiceMock = new Mock<ClickService>(_clickRepoMock.Object, _linkRepoMock.Object, _loggerClickMock.Object);
             _userRepoMock = new Mock<IUserRepository>();
-            _clientParserMock = new Mock<IClientInfoParser>();
-            _channelTaskMock = new Mock<IBackgroundChannelTask<RedirectDTO>>();
             _loggerShortenCommandHandlerMock = new Mock<ILogger<ShortenCommandHandler>>();
             _shortenCommandHandler = new ShortenCommandHandler(_userRepoMock.Object, _linkRepoMock.Object, _loggerShortenCommandHandlerMock.Object);
         }
@@ -50,22 +40,22 @@ namespace ShortUrl.Tests
         [InlineData("https://domain.net")]
         [InlineData("https://localhost:5001/swagger/index.html")]
         [InlineData("https://ya.ru")]
-        public async Task Create_Shorten_Without_Salt_Handler_Test(string longurl)
+        public async Task Create_Shorten_Without_Salt_Handler_Test(string longUrl)
         {
-            var request = new ShortenCommand("123", longurl);
+            var request = new ShortenCommand("123", longUrl);
             var user = new User { Id = 1, DeviceId = "123" };
             Link? savedLink = null;
 
             _userRepoMock
-            .Setup(u => u.GetByDeviceIdAsync(request.deviceid))
+            .Setup(u => u.GetByDeviceIdAsync(request.DeviceId))
             .ReturnsAsync(user);
 
             _linkRepoMock
-                .Setup(l => l.GetUserLinkAsync(request.longurl, user.DeviceId))
+                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user.DeviceId))
                 .ReturnsAsync(() => savedLink);
 
             _linkRepoMock
-                .Setup(l => l.CreateLinkAsync(request.longurl, It.IsAny<string>(), user))
+                .Setup(l => l.CreateLinkAsync(request.LongUrl, It.IsAny<string>(), user))
                 .ReturnsAsync((string url, string code, User creator) =>
                 {
                     savedLink = new Link { ShortCode = code };
@@ -77,7 +67,7 @@ namespace ShortUrl.Tests
             var result2 = await _shortenCommandHandler.Handle(request, cancellationToken);
 
 
-            _output.WriteLine($"URL: {request.longurl}");
+            _output.WriteLine($"URL: {request.LongUrl}");
             _output.WriteLine($"Попытка_Соль1: {result1}");
             _output.WriteLine($"Попытка_Соль2: {result2}");
             _output.WriteLine("-----------------------------------");
@@ -99,23 +89,23 @@ namespace ShortUrl.Tests
         [InlineData("https://domain.net")]
         [InlineData("https://localhost:5001/swagger/index.html")]
         [InlineData("https://ya.ru")]
-        public async Task Create_Shorten_With_Salt_Handler_Test(string longurl)
+        public async Task Create_Shorten_With_Salt_Handler_Test(string longUrl)
         {
-            var request = new ShortenCommand("123", longurl);
+            var request = new ShortenCommand("123", longUrl);
             var user = new User { Id = 1, DeviceId = "123" };
             var generatedCodes = new List<string>();
 
             _userRepoMock
-                .Setup(u => u.GetByDeviceIdAsync(request.deviceid))
+                .Setup(u => u.GetByDeviceIdAsync(request.DeviceId))
                 .ReturnsAsync(user);
 
             _linkRepoMock
-                .Setup(l => l.GetUserLinkAsync(request.longurl, user.DeviceId))
+                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user.DeviceId))
                 .ReturnsAsync((Link?)null);
 
 
             _linkRepoMock
-                .Setup(l => l.CreateLinkAsync(request.longurl, It.IsAny<string>(), user))
+                .Setup(l => l.CreateLinkAsync(request.LongUrl, It.IsAny<string>(), user))
                 .ReturnsAsync((string url, string code, User creator) =>
                 {
                     generatedCodes.Add(code);
@@ -132,7 +122,7 @@ namespace ShortUrl.Tests
 
             var result = await _shortenCommandHandler.Handle(request, CancellationToken.None);
 
-            _output.WriteLine($"URL: {longurl}");
+            _output.WriteLine($"URL: {longUrl}");
             _output.WriteLine($"С солью: {generatedCodes[0]}");
             _output.WriteLine($"С другой солью: {generatedCodes[1]}");
 

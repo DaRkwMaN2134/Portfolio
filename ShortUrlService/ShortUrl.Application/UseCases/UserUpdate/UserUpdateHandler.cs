@@ -1,11 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.Interfaces;
-using ShortUrl.Application.UseCases.ClickUpdate;
 using ShortUrl.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Application.UseCases.UserUpdate
 {
@@ -25,24 +21,24 @@ namespace ShortUrl.Application.UseCases.UserUpdate
 
         public async Task<bool> Handle(UserUpdateCommand request, CancellationToken cancellationToken)
         {
-            var currentUser = await _userRepository.GetByDeviceIdAsync(request.deviceid);
+            var currentUser = await _userRepository.GetByDeviceIdAsync(request.DeviceId);
             if (currentUser != null)
             {
-                var info = await _infoParser.GetInfoAsync(request.headersDTO);
+                var info = await _infoParser.GetInfoAsync(request.HeadersDTO);
 
                 if (info == null) return false;
 
                 currentUser.OS = info.OS;
                 currentUser.Device = info.Device;
-                currentUser.Resolution = request.data.Resolution;
+                currentUser.Resolution = request.Data.Resolution;
                 currentUser.IpAddress = request.IpAddress;
-                _logger.LogInformation("[UserUpdateHandler] ДАННЫЕ О ЮЗЕРЕ {DeviceId} УСПЕШНО ОБНОВЛЕНЫ", request.deviceid);
+                _logger.LogInformation("[UserUpdateHandler] ДАННЫЕ О ЮЗЕРЕ {DeviceId} УСПЕШНО ОБНОВЛЕНЫ", request.DeviceId);
                 await _userRepository.UpdateUserAsync(currentUser);
                 return true;
             }
             else
             {
-                _logger.LogWarning("[UserUpdateHandler] ДАННЫЕ О ЮЗЕРЕ {DeviceId} НЕ УДАЛОСЬ ОБНОВИТЬ", request.deviceid);
+                _logger.LogWarning("[UserUpdateHandler] ДАННЫЕ О ЮЗЕРЕ {DeviceId} НЕ УДАЛОСЬ ОБНОВИТЬ", request.DeviceId);
                 return false;
             }
         }

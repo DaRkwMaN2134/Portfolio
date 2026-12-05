@@ -1,12 +1,7 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
-using ShortUrl.Application.DTO;
-using ShortUrl.Application.Interfaces;
-using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
@@ -27,43 +22,43 @@ namespace ShortUrl.Application.UseCases.Shorten
         }
         public async Task<string> Handle(ShortenCommand request, CancellationToken cancellationToken)
         {
-            var user = await _userRepository.GetByDeviceIdAsync(request.deviceid);
+            var user = await _userRepository.GetByDeviceIdAsync(request.DeviceId);
 
             if (user == null)
             {
-                _logger.LogWarning("[ShortenCommandHandler] ЮЗЕР ПО DeviceId: {DeviceId} НЕ БЫЛ НАЙДЕН", request.deviceid);
+                _logger.LogWarning("[ShortenCommandHandler] ЮЗЕР ПО DeviceId: {DeviceId} НЕ БЫЛ НАЙДЕН", request.DeviceId);
                 return string.Empty;
             }
 
-            var shortcode = await ShortenLinkAsync(request.longurl, user);
+            var shortСode = await ShortenLinkAsync(request.LongUrl, user);
 
-            if (string.IsNullOrEmpty(shortcode))
+            if (string.IsNullOrEmpty(shortСode))
             {
-                _logger.LogWarning("[ShortenCommandHandler] КОРОТКИЙ КОД НЕ БЫЛ НАЙДЕН ДЛЯ ССЫЛКИ {LongUrl}", request.longurl);
+                _logger.LogWarning("[ShortenCommandHandler] КОРОТКИЙ КОД НЕ БЫЛ НАЙДЕН ДЛЯ ССЫЛКИ {LongUrl}", request.LongUrl);
                 return string.Empty;
             }
-            _logger.LogInformation("[ShortenCommandHandler] КОРОТКИЙ КОД УСПЕШНО НАЙДЕН ДЛЯ ССЫЛКИ {LongUrl}", request.longurl);
-            return shortcode;
+            _logger.LogInformation("[ShortenCommandHandler] КОРОТКИЙ КОД УСПЕШНО НАЙДЕН ДЛЯ ССЫЛКИ {LongUrl}", request.LongUrl);
+            return shortСode;
         }
 
-        private async Task<string> ShortenLinkAsync(string longurl, User creator)
+        private async Task<string> ShortenLinkAsync(string longUrl, User creator)
         {
-            string shortcode = string.Empty;
-            var existlink = await _linkRepository.GetUserLinkAsync(longurl, creator.DeviceId);
-            if (existlink != null)
+            string shortСode = string.Empty;
+            var existLink = await _linkRepository.GetUserLinkAsync(longUrl, creator.DeviceId);
+            if (existLink != null)
             {
-                shortcode = existlink.ShortCode;
+                shortСode = existLink.ShortCode;
             }
             else
             {
                 _logger.LogInformation("[ShortenCommandHandler] НАЧАЛОСЬ СОЗДАНИЕ КОРОТКОГО КОДА ДЛЯ ПОЛЬЗОВАТЕЛЯ {DeviceId}", creator.DeviceId);
-                var shortlink = CreateShortenLink(longurl, null);
-                var link = await _linkRepository.CreateLinkAsync(longurl, shortlink, creator);
+                var shortLink = CreateShortenLink(longUrl, null);
+                var link = await _linkRepository.CreateLinkAsync(longUrl, shortLink, creator);
 
                 if (link != null)
                 {
-                    shortcode = shortlink;
-                    _logger.LogInformation("[ShortenCommandHandler] КОРОТКИЙ КОД {ShortCode} УСПЕШНО СОЗДАН", shortcode);
+                    shortСode = shortLink;
+                    _logger.LogInformation("[ShortenCommandHandler] КОРОТКИЙ КОД {ShortCode} УСПЕШНО СОЗДАН", shortСode);
                 }
                 else
                 {
@@ -72,39 +67,39 @@ namespace ShortUrl.Application.UseCases.Shorten
 
                         if (i == 5)
                         {
-                            _logger.LogError("[ShortenCommandHandler] НЕ УДАЛОСЬ СОЗДАТЬ КОРОТКИЙ КОД ДЛЯ ССЫЛКИ {LongUrl} ЗА 5 ПОПЫТОК", longurl);
+                            _logger.LogError("[ShortenCommandHandler] НЕ УДАЛОСЬ СОЗДАТЬ КОРОТКИЙ КОД ДЛЯ ССЫЛКИ {LongUrl} ЗА 5 ПОПЫТОК", longUrl);
                             throw new InvalidOperationException("Не удалось сгенерировать уникальный код за 5 попыток");
                         }
                         _logger.LogInformation("[ShortenCommandHandler] НАЧАЛОСЬ СОЗДАНИЕ С СОЛЬЮ. ПОПЫТКА {Attempt}", i + 1);
                         var salt = Guid.NewGuid().ToString();
-                        var shortlinksalt = CreateShortenLink(longurl, salt);
-                        var linksalt = await _linkRepository.CreateLinkAsync(longurl, shortlinksalt, creator);
+                        var shortLinkSalt = CreateShortenLink(longUrl, salt);
+                        var linkSalt = await _linkRepository.CreateLinkAsync(longUrl, shortLinkSalt, creator);
 
-                        if (linksalt == null)
+                        if (linkSalt == null)
                         {
                             continue;
                         }
                         else
                         {
-                            _logger.LogInformation("[ShortenCommandHandler] КОРОТКИЙ КОД {ShortCode} С СОЛЬЮ УСПЕШНО СОЗДАН", shortcode);
-                            shortcode = shortlinksalt;
+                            _logger.LogInformation("[ShortenCommandHandler] КОРОТКИЙ КОД {ShortCode} С СОЛЬЮ УСПЕШНО СОЗДАН", shortСode);
+                            shortСode = shortLinkSalt;
                             break;
                         }
                     }
                 }
             }
-            return shortcode;
+            return shortСode;
         }
 
 
-        private string CreateShortenLink(string longurl, string? salt)
+        private string CreateShortenLink(string longUrl, string? salt)
         {
             if (salt != null)
             {
-                longurl = longurl + "|" + salt;
+                longUrl = longUrl + "|" + salt;
             }
             string base62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-            byte[] utf8Url = Encoding.UTF8.GetBytes(longurl);
+            byte[] utf8Url = Encoding.UTF8.GetBytes(longUrl);
             utf8Url = SHA256.HashData(utf8Url);
             ReadOnlySpan<byte> bytes = utf8Url.AsSpan(0, 7);
 
@@ -112,15 +107,15 @@ namespace ShortUrl.Application.UseCases.Shorten
             BigInteger q = 0;
             BigInteger r = 0;
 
-            string shorturl = string.Empty;
+            string shortUrl = string.Empty;
             while (number > 0)
             {
                 r = number % 62;
                 q = number / 62;
-                shorturl += base62[(int)r];
+                shortUrl += base62[(int)r];
                 number = q;
             }
-            string reversed = new string(shorturl.Reverse().ToArray());
+            string reversed = new string(shortUrl.Reverse().ToArray());
             return reversed;
         }
     }

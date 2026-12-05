@@ -1,11 +1,5 @@
-using DeviceDetectorNET;
 using FluentValidation;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Primitives;
 using Serilog;
 using ShortUrl.Application.Behaviors;
 using ShortUrl.Application.DTO;
@@ -18,17 +12,12 @@ using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Application.UseCases.Shorten;
 using ShortUrl.Application.UseCases.UserUpdate;
 using ShortUrl.Domain.Interfaces;
-using ShortUrl.Domain.Models;
 using ShortUrl.Infrastructure;
 using ShortUrl.Infrastructure.BackgroundServices;
 using ShortUrl.Infrastructure.Repository;
 using ShortUrl.Infrastructure.Services;
 using ShortUrl.Presentation;
 using ShortUrl.Presentation.ExceptionHandlers;
-using System.Net;
-using System.Reflection.PortableExecutable;
-using System.Text.Json;
-using UAParser;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -52,7 +41,7 @@ var Assembly2 = typeof(ShortenCommand).Assembly;
 var Assembly3 = typeof(BufferQuery).Assembly;
 var Assembly4 = typeof(ClickUpdateCommand).Assembly;
 var Assembly5 = typeof(UserUpdateCommand).Assembly;
-var Assembly6 = typeof(AnalytycsQuery).Assembly;
+var Assembly6 = typeof(AnalyticsQuery).Assembly;
 
 
 builder.Services.AddValidatorsFromAssembly(Assembly1);
@@ -114,8 +103,9 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddMemoryCache();
 builder.Services.AddHostedService<CleanupAnonymousUserService>();
 builder.Services.AddHostedService<CleanupDetectorCacheService>();
-var app = builder.Build();
 
+
+var app = builder.Build();
 
 app.UseSwagger();
 app.UseSwaggerUI();

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using DeviceDetectorNET;
-using ShortUrl.Application.DTO;
+﻿using ShortUrl.Application.DTO;
 
 namespace ShortUrl.Application.Interfaces
 {

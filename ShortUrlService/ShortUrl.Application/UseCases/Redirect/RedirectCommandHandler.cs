@@ -2,12 +2,8 @@
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
-using ShortUrl.Application.Services;
 using ShortUrl.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
 using System.Net;
-using System.Text;
 using System.Web;
 
 namespace ShortUrl.Application.UseCases.Redirect
@@ -30,36 +26,33 @@ namespace ShortUrl.Application.UseCases.Redirect
 
         public async Task<string> Handle(RedirectCommand request, CancellationToken cancellationToken)
         {
-            var link = await _linkRepository.GetLinkByShortCodeAsync(request.shortcode);
+            var link = await _linkRepository.GetLinkByShortCodeAsync(request.ShortCode);
             if (link == null)
             {
-                _logger.LogWarning("[RedirectCommandHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} не найдена", request.shortcode);
+                _logger.LogWarning("[RedirectCommandHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} не найдена", request.ShortCode);
                 return string.Empty;
             }
 
             var click = await _clickRepository.CreateEmptyClickByLinkIdAsync(link.Id);
 
-            var redirectDTO = new RedirectDTO(
-                request.headersDTO,
-                click
-            );
+            var redirectDTO = new RedirectDTO(request.HeadersDTO, click);
 
             await _channelTask.ChannelWriteAsync(redirectDTO, cancellationToken);
 
             var uriBuilder = new UriBuilder(link.LongUrl);
             var query = HttpUtility.ParseQueryString(uriBuilder.Query);
 
-            if (request.headersDTO.clientContext.UtmSource != null) query["utm_source"] = request.headersDTO.clientContext.UtmSource;
+            if (request.HeadersDTO.ClientContext.UtmSource != null) query["utm_source"] = request.HeadersDTO.ClientContext.UtmSource;
 
-            if (request.headersDTO.clientContext.UtmMedium != null) query["utm_medium"] = request.headersDTO.clientContext.UtmMedium;
+            if (request.HeadersDTO.ClientContext.UtmMedium != null) query["utm_medium"] = request.HeadersDTO.ClientContext.UtmMedium;
 
-            if (request.headersDTO.clientContext.UtmCampaign != null) query["utm_campaign"] = request.headersDTO.clientContext.UtmCampaign;
+            if (request.HeadersDTO.ClientContext.UtmCampaign != null) query["utm_campaign"] = request.HeadersDTO.ClientContext.UtmCampaign;
 
             uriBuilder.Query = query.ToString();
             var longurl = uriBuilder.ToString();
 
             string encodedLongUrl = WebUtility.UrlEncode(longurl);
-            string encodedShortcode = WebUtility.UrlEncode(request.shortcode);
+            string encodedShortcode = WebUtility.UrlEncode(request.ShortCode);
 
             _logger.LogInformation("[RedirectCommandHandler] РЕДИРЕКТ УСПЕШНО ВЫПОЛНЕН");
             string redirectUrl = $"/redirect.html?longurl={encodedLongUrl}&shortcode={encodedShortcode}&clickid={click.Id}";

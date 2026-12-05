@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace ShortUrl.Application.Interfaces
+﻿namespace ShortUrl.Application.Interfaces
 {
     public interface IBackgroundChannelTask<T>
     {

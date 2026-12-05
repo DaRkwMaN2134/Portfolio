@@ -1,10 +1,5 @@
 ﻿using MediatR;
-using ShortUrl.Application.Services;
 using ShortUrl.Application.UseCases.Analitycs;
-using ShortUrl.Domain.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Presentation
 {
@@ -12,12 +7,12 @@ namespace ShortUrl.Presentation
     {
         public static void MapAnalyticsEndpoints(this WebApplication app)
         {
-            app.MapGet("/shortcode/analytics", AnalitycsEndpoint);
+            app.MapGet("/shortcode/analytics", ClickAnalyticsEndpoint);
         }
 
-        private static async Task<IResult> AnalitycsEndpoint(string shortcode, CancellationToken cancellationToken, ISender sender)
+        private static async Task<IResult> ClickAnalyticsEndpoint(string shortCode, CancellationToken cancellationToken, ISender sender)
         {
-            var request = new AnalytycsQuery(shortcode);
+            var request = new AnalyticsQuery(shortCode);
 
             var analytics = await sender.Send(request, cancellationToken);
 

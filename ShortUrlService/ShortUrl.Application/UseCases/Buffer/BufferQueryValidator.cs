@@ -1,8 +1,4 @@
 ﻿using FluentValidation;
-using ShortUrl.Application.UseCases.Redirect;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Application.UseCases.Buffer
 {
@@ -10,7 +6,7 @@ namespace ShortUrl.Application.UseCases.Buffer
     {
         public BufferQueryValidator()
         {
-            RuleFor(x => x.deviceid)
+            RuleFor(x => x.DeviceId)
                 .NotEmpty().WithMessage("DeviceId не может быть пустым");
         }
     }

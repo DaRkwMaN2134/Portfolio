@@ -1,7 +1,4 @@
 ﻿using FluentValidation;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Application.UseCases.ClickUpdate
 {
@@ -9,12 +6,12 @@ namespace ShortUrl.Application.UseCases.ClickUpdate
     {
         public ClickUpdateValidator()
         {
-            RuleFor(x => x.data).NotNull();
+            RuleFor(x => x.Data).NotNull();
 
-            When(x => x.data != null, () =>
+            When(x => x.Data != null, () =>
             {
-                RuleFor(x => x.data.Shortcode).NotEmpty();
-                RuleFor(x => x.data.clickid).NotEmpty();
+                RuleFor(x => x.Data.ShortCode).NotEmpty();
+                RuleFor(x => x.Data.ClickId).NotEmpty();
             });
         }
     }

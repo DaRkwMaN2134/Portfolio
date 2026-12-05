@@ -2,43 +2,37 @@
 using ShortUrl.Application.DTO;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ShortUrl.Application.Services
 {
     public class ClickService
     {
         private readonly IClickRepository _clickRepository;
-        private readonly ILinkRepository _linkRepository;
         private readonly ILogger<ClickService> _logger;
 
-        public ClickService(IClickRepository clickRepository, ILinkRepository linkRepository, ILogger<ClickService> logger)
+        public ClickService(IClickRepository clickRepository, ILogger<ClickService> logger)
         {
             _clickRepository = clickRepository;
-            _linkRepository = linkRepository;
             _logger = logger;
         }
-        public async Task CollectionInfoForClickAsync(Click click, ParserDTO dtoinfo, ClientContext clientContext)
+        public async Task CollectionInfoForClickAsync(Click click, ParserDTO dtoInfo, ClientContext clientContext)
         {
-            if (dtoinfo == null || click == null)
+            if (dtoInfo == null || click == null)
             {
-                _logger.LogWarning("[МЕТОД CollectionInfoForClickAsync] ВХОДНЫЕ ДАННЫЕ ОКАЗАЛИСЬ ПУСТЫЕ {DtoInfo} : {Click}", dtoinfo, click);
+                _logger.LogWarning("[МЕТОД CollectionInfoForClickAsync] ВХОДНЫЕ ДАННЫЕ ОКАЗАЛИСЬ ПУСТЫЕ {DtoInfo} : {Click}", dtoInfo, click);
                 return;
             }
 
             click.CreatedAt = DateTime.UtcNow;
             click.IpAddress = clientContext.IpAddress;
-            click.Device = dtoinfo.Device;
-            click.OS = dtoinfo.OS;
+            click.Device = dtoInfo.Device;
+            click.OS = dtoInfo.OS;
             click.Referer = clientContext.Referer;
             click.UtmSource = clientContext.UtmSource;
             click.UtmMedium = clientContext.UtmMedium;
             click.UtmCampaign = clientContext.UtmCampaign;
             click.Language = clientContext.Language;
-            click.Browser = dtoinfo.Browser;
+            click.Browser = dtoInfo.Browser;
 
             await _clickRepository.UpdateClickAsync(click);
             _logger.LogInformation("[МЕТОД CollectionInfoForClickAsync] ИНФОРМАЦИЯ О КЛИКЕ УСПЕШНО ОБНОВЛЕНА. Id КЛИКА: {ClickId}", click.Id);

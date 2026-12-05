@@ -1,11 +1,5 @@
 ﻿using ShortUrl.Application.Interfaces;
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Text;
 using System.Threading.Channels;
-using YamlDotNet.Core.Tokens;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ShortUrl.Infrastructure.BackgroundServices
 {

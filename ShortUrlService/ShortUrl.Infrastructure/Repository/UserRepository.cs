@@ -1,5 +1,4 @@
-﻿using DeviceDetectorNET.Parser.Device;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
@@ -16,13 +15,13 @@ namespace ShortUrl.Infrastructure.Repository
             _logger = logger;
         }
 
-        public async Task<User?> GetOrCreateUserAsync(string deviceid)
+        public async Task<User?> GetOrCreateUserAsync(string deviceId)
         {
-            if (string.IsNullOrEmpty(deviceid)) return null;
+            if (string.IsNullOrEmpty(deviceId)) return null;
 
             var createUser = await _dbContext.users.FromSqlInterpolated($@"
                     INSERT INTO ""users"" (""DeviceId"", ""LastSeenAt"", ""UserId"", ""IpAddress"", ""Device"", ""OS"", ""Resolution"", ""CreatedAt"", ""IsRegistered"")
-                    VALUES ({deviceid}, {DateTime.UtcNow}, {null}, {null}, {null}, {null}, {null}, {DateTime.UtcNow}, {false})
+                    VALUES ({deviceId}, {DateTime.UtcNow}, {null}, {null}, {null}, {null}, {null}, {DateTime.UtcNow}, {false})
                     ON CONFLICT (""DeviceId"") DO UPDATE
                     SET ""LastSeenAt"" = EXCLUDED.""LastSeenAt""
                     RETURNING *").ToListAsync();
@@ -38,13 +37,13 @@ namespace ShortUrl.Infrastructure.Repository
 
 
 
-        public async Task<User?> GetByDeviceIdAsync(string deviceid)
+        public async Task<User?> GetByDeviceIdAsync(string deviceId)
         {
-            if(string.IsNullOrEmpty(deviceid)) return null;
-            var user = await _dbContext.users.FirstOrDefaultAsync(d => d.DeviceId == deviceid);
+            if(string.IsNullOrEmpty(deviceId)) return null;
+            var user = await _dbContext.users.FirstOrDefaultAsync(d => d.DeviceId == deviceId);
             if (user == null)
             {
-                _logger.LogInformation("[Юзер по DEVICE ID {DeviceId} не найден]", deviceid);
+                _logger.LogInformation("[Юзер по DEVICE ID {DeviceId} не найден]", deviceId);
                 return null;
             }
             else
@@ -53,13 +52,13 @@ namespace ShortUrl.Infrastructure.Repository
             }
         }
 
-        public async Task<User?> GetByUserIdAsync(string userid)
+        public async Task<User?> GetByUserIdAsync(string userId)
         {
-            if (string.IsNullOrEmpty(userid)) return null;
-            var user = await _dbContext.users.FirstOrDefaultAsync(d => d.UserId == userid);
+            if (string.IsNullOrEmpty(userId)) return null;
+            var user = await _dbContext.users.FirstOrDefaultAsync(d => d.UserId == userId);
             if (user == null)
             {
-                _logger.LogInformation("[Юзер по USER ID {UserId} не найден]", userid);
+                _logger.LogInformation("[Юзер по USER ID {UserId} не найден]", userId);
                 return null;
             }
             else

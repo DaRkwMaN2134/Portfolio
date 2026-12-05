@@ -1,14 +1,8 @@
-﻿using Microsoft.Extensions.Caching.StackExchangeRedis;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.Interfaces;
 using ShortUrl.Domain.Interfaces;
-using ShortUrl.Domain.Models;
-using ShortUrl.Infrastructure.Repository;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace ShortUrl.Infrastructure.BackgroundServices
 {
@@ -69,8 +63,8 @@ namespace ShortUrl.Infrastructure.BackgroundServices
                 try
                 {
                     await using var scope = _scopeFactory.CreateAsyncScope();
-                    var clientinfoparser = scope.ServiceProvider.GetRequiredService<IClientInfoParser>();
-                    clientinfoparser.CleanupDetectorCache();
+                    var clientInfoParser = scope.ServiceProvider.GetRequiredService<IClientInfoParser>();
+                    clientInfoParser.CleanupDetectorCache();
 
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
