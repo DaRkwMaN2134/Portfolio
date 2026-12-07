@@ -1,9 +1,10 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
 using ShortUrl.Application.Services;
-using ShortUrl.Application.DTO;
+using System.Threading.Channels;
 
 namespace ShortUrl.Infrastructure.BackgroundServices
 {
@@ -20,19 +21,19 @@ namespace ShortUrl.Infrastructure.BackgroundServices
             _logger = logger;
         }
 
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
             try
             {
-                await foreach (var data in _task.ChannelReadAsync(stoppingToken))
+                await foreach (var data in _task.ChannelReadAsync())
                 {
                     try
                     {
                         await using var scope = _scopeFactory.CreateAsyncScope();
                         var handler = scope.ServiceProvider.GetRequiredService<IChannelHandler<T>>();
-                        await handler.HandleAsync(data, stoppingToken);
+                        await handler.HandleAsync(data, cancellationToken);
                     }
-                    catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {
                         break;
                     }
@@ -42,12 +43,25 @@ namespace ShortUrl.Infrastructure.BackgroundServices
                     }
                 }
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 // Игнорируем отмену при штатном завершении работы хоста
             }
         }
+
+        public override async Task StopAsync(CancellationToken cancellationToken)
+        {
+            _task.CloseChannel();
+
+            await base.StopAsync(cancellationToken);
+        }
     }
+
+
+
+
+
+
     public class ClickChannelHandler : IChannelHandler<RedirectDTO>
     {
         private readonly IClientInfoParser _infoParser;

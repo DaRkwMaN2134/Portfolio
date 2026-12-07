@@ -22,9 +22,15 @@ namespace ShortUrl.Infrastructure.BackgroundServices
         {
             return _channel.Writer.WriteAsync(task, cancellationToken);
         }
-        public IAsyncEnumerable<T> ChannelReadAsync(CancellationToken cancellationToken)
+        public IAsyncEnumerable<T> ChannelReadAsync()
         {
-            return _channel.Reader.ReadAllAsync(cancellationToken);
+            return _channel.Reader.ReadAllAsync();
         }
+
+        public bool CloseChannel()
+        {
+            return _channel.Writer.TryComplete();
+        }
+
     }
 }
