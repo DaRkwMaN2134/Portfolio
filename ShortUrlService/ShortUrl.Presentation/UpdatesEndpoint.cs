@@ -13,7 +13,7 @@ namespace ShortUrl.Presentation
             app.MapPost("/api/user/update", UserUpdateEndpoint);
         }
 
-        private static async Task<IResult> ClickUpdateEndpoint(ClickUpdateRequest data,
+        private static async Task<IResult> ClickUpdateEndpoint(FrontendClickUpdateRequest data,
             CancellationToken cancellationToken, ISender sender)
         {
             var request = new ClickUpdateCommand(data);

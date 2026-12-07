@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using ShortUrl.Application.DTO;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
 
@@ -37,12 +38,37 @@ namespace ShortUrl.Infrastructure.Repository
             }
         }
 
-        public async Task UpdateClickAsync(Click currentClick)
+        public async Task BackendUpdateClickAsync(long clickId, BackendClickUpdateData updateClick)
         {
-            if (currentClick == null) return;
-            _dbContext.clicks.Update(currentClick);
-            await _dbContext.SaveChangesAsync();
+            await _dbContext.clicks
+                .Where(c => c.Id == clickId)
+                .ExecuteUpdateAsync(param => param
+                .SetProperty(c => c.IpAddress, c => updateClick.IpAddress ?? c.IpAddress)
+                .SetProperty(c => c.Device, c => updateClick.Device ?? c.Device)
+                .SetProperty(c => c.OS, c => updateClick.OS ?? c.OS)
+                .SetProperty(c => c.Referer, c => updateClick.Referer ?? c.Referer)
+                .SetProperty(c => c.UtmSource, c => updateClick.UtmSource ?? c.UtmSource)
+                .SetProperty(c => c.UtmMedium, c => updateClick.UtmMedium ?? c.UtmMedium)
+                .SetProperty(c => c.UtmCampaign, c => updateClick.UtmCampaign ?? c.UtmCampaign)
+                .SetProperty(c => c.Language, c => updateClick.Language ?? c.Language)
+                .SetProperty(c => c.Browser, c => updateClick.Browser ?? c.Browser));
         }
+
+        public async Task FrontendUpdateClickAsync(long clickId, FrontendClickUpdateData updateClick)
+        {
+            await _dbContext.clicks
+                .Where(c => c.Id == clickId)
+                .ExecuteUpdateAsync(param => param
+                .SetProperty(c => c.Resolution, c => updateClick.Resolution ?? c.Resolution)
+                .SetProperty(c => c.UtmSource, c => updateClick.UtmSource ?? c.UtmSource)
+                .SetProperty(c => c.UtmMedium, c => updateClick.UtmMedium ?? c.UtmMedium)
+                .SetProperty(c => c.UtmCampaign, c => updateClick.UtmCampaign ?? c.UtmCampaign)
+                .SetProperty(c => c.TimeZone, c => updateClick.TimeZone ?? c.TimeZone)
+                .SetProperty(c => c.DeviceLocalTime, c => updateClick.DeviceLocalTime ?? c.DeviceLocalTime));
+        }
+
+
+
 
         public async Task<(int ClickCount, List<Click> LastClick, int UniqueIp)> GetClickAsync(long linkId)
         {
@@ -58,7 +84,9 @@ namespace ShortUrl.Infrastructure.Repository
         {
             Click click = new Click
             {
-                LinkId = linkId
+                LinkId = linkId,
+                CreatedAt = DateTime.UtcNow,
+                
             };
 
             _dbContext.clicks.Add(click);

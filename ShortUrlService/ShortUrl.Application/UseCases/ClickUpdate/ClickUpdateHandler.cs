@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.DTO;
 using ShortUrl.Domain.Interfaces;
+using ShortUrl.Domain.Models;
 
 namespace ShortUrl.Application.UseCases.ClickUpdate
 {
@@ -37,18 +38,15 @@ namespace ShortUrl.Application.UseCases.ClickUpdate
             }
         }
 
-        private async Task<bool>UpdateExternalInfoForClick(ClickUpdateRequest data)
+        private async Task<bool>UpdateExternalInfoForClick(FrontendClickUpdateRequest data)
         {
             var click = await _clickRepository.GetByIdAsync(data.ClickId);
             if (click != null)
             {
-                click.Resolution = data.Resolution;
-                click.TimeZone = data.TimeZone;
-                click.DeviceLocalTime = data.DeviceLocalTime;
-                click.UtmSource = data.UtmSource;
-                click.UtmMedium = data.UtmMedium;
-                click.UtmCampaign = data.UtmCampaign;
-                await _clickRepository.UpdateClickAsync(click);
+                var clickUpdate = new FrontendClickUpdateData(data.Resolution, data.TimeZone, data.DeviceLocalTime,
+                    data.UtmSource, data.UtmMedium, data.UtmCampaign);
+
+                await _clickRepository.FrontendUpdateClickAsync(data.ClickId, clickUpdate);
                 _logger.LogInformation("[ClickUpdateHandler] ИНФОРМАЦИЯ О КЛИКЕ УСПЕШНО ОБНОВЛЕНА. Id КЛИКА: {ClickId}", click.Id);
                 return true;
             }

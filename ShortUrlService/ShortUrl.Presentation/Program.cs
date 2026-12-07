@@ -18,12 +18,15 @@ using ShortUrl.Infrastructure.Repository;
 using ShortUrl.Infrastructure.Services;
 using ShortUrl.Presentation;
 using ShortUrl.Presentation.ExceptionHandlers;
-
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateBootstrapLogger();
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+builder.Services.Configure<HostOptions>(opts => opts.ShutdownTimeout = TimeSpan.FromSeconds(60));
+
 
 builder.Host.UseSerilog((context, services, configuration) => configuration
     .ReadFrom.Configuration(context.Configuration)

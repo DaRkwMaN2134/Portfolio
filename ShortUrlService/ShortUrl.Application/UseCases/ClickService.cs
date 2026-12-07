@@ -15,27 +15,29 @@ namespace ShortUrl.Application.Services
             _clickRepository = clickRepository;
             _logger = logger;
         }
-        public async Task CollectionInfoForClickAsync(Click click, ParserDTO dtoInfo, ClientContext clientContext)
+        public async Task CollectionInfoForClickAsync(long clickId, ParserDTO parserInfo)
         {
-            if (dtoInfo == null || click == null)
+            if (parserInfo == null)
             {
-                _logger.LogWarning("[МЕТОД CollectionInfoForClickAsync] ВХОДНЫЕ ДАННЫЕ ОКАЗАЛИСЬ ПУСТЫЕ {DtoInfo} : {Click}", dtoInfo, click);
+                _logger.LogWarning("[МЕТОД CollectionInfoForClickAsync] ВХОДНЫЕ ДАННЫЕ ОКАЗАЛИСЬ ПУСТЫЕ {DtoInfo} : {ClickId}", parserInfo, clickId);
                 return;
             }
 
-            click.CreatedAt = DateTime.UtcNow;
-            click.IpAddress = clientContext.IpAddress;
-            click.Device = dtoInfo.Device;
-            click.OS = dtoInfo.OS;
-            click.Referer = clientContext.Referer;
-            click.UtmSource = clientContext.UtmSource;
-            click.UtmMedium = clientContext.UtmMedium;
-            click.UtmCampaign = clientContext.UtmCampaign;
-            click.Language = clientContext.Language;
-            click.Browser = dtoInfo.Browser;
 
-            await _clickRepository.UpdateClickAsync(click);
-            _logger.LogInformation("[МЕТОД CollectionInfoForClickAsync] ИНФОРМАЦИЯ О КЛИКЕ УСПЕШНО ОБНОВЛЕНА. Id КЛИКА: {ClickId}", click.Id);
+            var clickUpdate = new BackendClickUpdateData(
+                parserInfo.ClientContext.IpAddress,
+                parserInfo.Device,
+                parserInfo.OS,
+                parserInfo.ClientContext.Referer,
+                parserInfo.ClientContext.Language,
+                parserInfo.Browser,
+                parserInfo.ClientContext.UtmSource,
+                parserInfo.ClientContext.UtmMedium,
+                parserInfo.ClientContext.UtmCampaign
+            );
+
+            await _clickRepository.BackendUpdateClickAsync(clickId, clickUpdate);
+            _logger.LogInformation("[МЕТОД CollectionInfoForClickAsync] ИНФОРМАЦИЯ О КЛИКЕ УСПЕШНО ОБНОВЛЕНА. Id КЛИКА: {ClickId}", clickId);
         }
     }
 }

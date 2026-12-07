@@ -2,5 +2,5 @@
 
 namespace ShortUrl.Application.DTO
 {
-    public record RedirectDTO(HeadersDTO HeadersDTO, Click Click);
+    public record RedirectDTO(HeadersDTO HeadersDTO, long ClickId);
 }

@@ -35,7 +35,7 @@ namespace ShortUrl.Application.UseCases.Redirect
 
             var click = await _clickRepository.CreateEmptyClickByLinkIdAsync(link.Id);
 
-            var redirectDTO = new RedirectDTO(request.HeadersDTO, click);
+            var redirectDTO = new RedirectDTO(request.HeadersDTO, click.Id);
 
             await _channelTask.ChannelWriteAsync(redirectDTO, cancellationToken);
 

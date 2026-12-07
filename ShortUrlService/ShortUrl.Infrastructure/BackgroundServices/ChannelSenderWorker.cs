@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.DTO;
@@ -78,7 +79,8 @@ namespace ShortUrl.Infrastructure.BackgroundServices
         public async Task HandleAsync(RedirectDTO redirectDTO, CancellationToken cancellationToken)
         {
             var info = await _infoParser.GetInfoAsync(redirectDTO.HeadersDTO);
-            await _clickService.CollectionInfoForClickAsync(redirectDTO.Click, info, redirectDTO.HeadersDTO.ClientContext);
+
+            await _clickService.CollectionInfoForClickAsync(redirectDTO.ClickId, info);
         }
     }
 }

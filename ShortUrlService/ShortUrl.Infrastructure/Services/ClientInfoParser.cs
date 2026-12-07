@@ -50,12 +50,12 @@ namespace ShortUrl.Infrastructure.Services
             uaInfo.SetCache(_detectorCache);
             uaInfo.Parse();
 
-            var info = new ParserDTO
-            {
-                Device = uaInfo?.GetDeviceName(),
-                OS = uaInfo?.GetOs()?.Match != null ? uaInfo.GetOs().Match.Family.ToString() + " " + uaInfo.GetOs().Match.Version : "Unknown",
-                Browser = uaInfo?.GetBrowserClient()?.Match != null ? uaInfo.GetBrowserClient().Match.Family.ToString() + " " + uaInfo.GetBrowserClient().Match.Version : "Unknown"
-            };
+            var info = new ParserDTO(
+                uaInfo?.GetDeviceName(),
+                uaInfo?.GetOs()?.Match != null ? uaInfo.GetOs().Match.Family.ToString() + " " + uaInfo.GetOs().Match.Version : "Unknown",
+                uaInfo?.GetBrowserClient()?.Match != null ? uaInfo.GetBrowserClient().Match.Family.ToString() + " " + uaInfo.GetBrowserClient().Match.Version : "Unknown",
+                headersDTO.ClientContext
+                );
 
             try
             {
