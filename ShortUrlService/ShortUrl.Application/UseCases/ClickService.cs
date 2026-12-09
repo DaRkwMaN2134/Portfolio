@@ -23,9 +23,7 @@ namespace ShortUrl.Application.Services
                 return;
             }
 
-
             var clickUpdate = new BackendClickUpdateData(
-                parserInfo.ClientContext.IpAddress,
                 parserInfo.Device,
                 parserInfo.OS,
                 parserInfo.ClientContext.Referer,

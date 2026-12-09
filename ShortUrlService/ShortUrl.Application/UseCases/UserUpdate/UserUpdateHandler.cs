@@ -24,7 +24,7 @@ namespace ShortUrl.Application.UseCases.UserUpdate
             var currentUser = await _userRepository.GetByDeviceIdAsync(request.DeviceId);
             if (currentUser != null)
             {
-                var info = await _infoParser.GetInfoAsync(request.HeadersDTO);
+                var info = await _infoParser.GetInfoAsync(request.HeadersDTO, cancellationToken);
 
                 if (info == null) return false;
 

@@ -2,8 +2,13 @@
 using DeviceDetectorNET.Cache;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
+using Polly;
+using Polly.CircuitBreaker;
+using Polly.Registry;
+using Polly.Timeout;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
+using StackExchange.Redis;
 using System.Text.Json;
 
 namespace ShortUrl.Infrastructure.Services
@@ -18,13 +23,15 @@ namespace ShortUrl.Infrastructure.Services
             SlidingExpiration = TimeSpan.FromMinutes(2)
         };
         private readonly ILogger<ClientInfoParser> _logger;
+        private readonly ResiliencePipeline _pipeline;
 
-        public ClientInfoParser(IDistributedCache cache, ILogger<ClientInfoParser> logger)
+        public ClientInfoParser(IDistributedCache cache, ILogger<ClientInfoParser> logger, ResiliencePipelineProvider<string> pipelineProvider)
         {
             _distributedCache = cache;
             _logger = logger;
+            _pipeline = pipelineProvider.GetPipeline("redis-fallback-pipeline");
         }
-        public async Task<ParserDTO?> GetInfoAsync(HeadersDTO headersDTO)
+        public async Task<ParserDTO?> GetInfoAsync(HeadersDTO headersDTO, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(headersDTO.UserAgent) || headersDTO.Headers == null) return null;
 
@@ -34,15 +41,22 @@ namespace ShortUrl.Infrastructure.Services
 
             try
             {
-                string? cachedJson = await _distributedCache.GetStringAsync(key);
+                string? cachedJson = await _pipeline.ExecuteAsync(async ct =>
+                await _distributedCache.GetStringAsync(key, ct), cancellationToken);
                 if (!string.IsNullOrEmpty(cachedJson))
                 {
                     return JsonSerializer.Deserialize<ParserDTO?>(cachedJson)!;
                 }
             }
-            catch(Exception ex)
+            catch (BrokenCircuitException)
             {
-                _logger.LogWarning(ex, "Redis недоступен при чтении кэша User-Agent. Парсим напрямую.");
+                _logger.LogWarning("Кэш временно отключен (Circuit Breaker Open). Пропуск операции с Redis.");
+            }
+            catch (Exception ex) when (ex is RedisConnectionException
+                          or RedisTimeoutException
+                          or TimeoutRejectedException)
+            {
+                _logger.LogWarning(ex, "Ошибка подключения к Redis. Переход в режим работы без кэша.");
             }
 
             var clientHints = ClientHints.Factory(headersDTO.Headers);
@@ -59,11 +73,18 @@ namespace ShortUrl.Infrastructure.Services
 
             try
             {
-                await _distributedCache.SetStringAsync(key, JsonSerializer.Serialize(info), _cacheOptions);
+                await _pipeline.ExecuteAsync(async ct =>
+                await _distributedCache.SetStringAsync(key, JsonSerializer.Serialize(info), _cacheOptions, ct), cancellationToken);
             }
-            catch (Exception ex)
+            catch (BrokenCircuitException)
             {
-                _logger.LogWarning(ex, "Не удалось записать User-Agent в Redis.");
+                _logger.LogWarning("Кэш временно отключен (Circuit Breaker Open). Пропуск операции с Redis.");
+            }
+            catch (Exception ex) when (ex is RedisConnectionException
+                          or RedisTimeoutException
+                          or TimeoutRejectedException)
+            {
+                _logger.LogWarning(ex, "Ошибка подключения к Redis. Переход в режим работы без кэша.");
             }
 
             return info;

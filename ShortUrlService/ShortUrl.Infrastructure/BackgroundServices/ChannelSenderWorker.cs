@@ -78,7 +78,7 @@ namespace ShortUrl.Infrastructure.BackgroundServices
 
         public async Task HandleAsync(RedirectDTO redirectDTO, CancellationToken cancellationToken)
         {
-            var info = await _infoParser.GetInfoAsync(redirectDTO.HeadersDTO);
+            var info = await _infoParser.GetInfoAsync(redirectDTO.HeadersDTO, cancellationToken);
 
             await _clickService.CollectionInfoForClickAsync(redirectDTO.ClickId, info);
         }

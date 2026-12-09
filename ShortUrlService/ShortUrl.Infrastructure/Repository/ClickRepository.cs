@@ -43,7 +43,6 @@ namespace ShortUrl.Infrastructure.Repository
             await _dbContext.clicks
                 .Where(c => c.Id == clickId)
                 .ExecuteUpdateAsync(param => param
-                .SetProperty(c => c.IpAddress, c => updateClick.IpAddress ?? c.IpAddress)
                 .SetProperty(c => c.Device, c => updateClick.Device ?? c.Device)
                 .SetProperty(c => c.OS, c => updateClick.OS ?? c.OS)
                 .SetProperty(c => c.Referer, c => updateClick.Referer ?? c.Referer)
@@ -80,13 +79,14 @@ namespace ShortUrl.Infrastructure.Repository
 
         }
 
-        public async Task<Click> CreateEmptyClickByLinkIdAsync(long linkId)
+        public async Task<Click> CreateBaseClickByLinkIdAsync(long linkId, string ipAddress)
         {
             Click click = new Click
             {
                 LinkId = linkId,
                 CreatedAt = DateTime.UtcNow,
-                
+                IpAddress = ipAddress
+
             };
 
             _dbContext.clicks.Add(click);

@@ -8,6 +8,6 @@ namespace ShortUrl.Domain.Interfaces
         public Task BackendUpdateClickAsync(long clickId, BackendClickUpdateData updateClick);
         public Task FrontendUpdateClickAsync(long clickId, FrontendClickUpdateData updateClick);
         public Task<(int ClickCount, List<Click> LastClick, int UniqueIp)> GetClickAsync(long linkId);
-        public Task<Click> CreateEmptyClickByLinkIdAsync(long linkId);
+        public Task<Click> CreateBaseClickByLinkIdAsync(long linkId, string ipAddress);
     }
 }

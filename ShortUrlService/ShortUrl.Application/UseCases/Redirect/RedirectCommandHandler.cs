@@ -33,7 +33,7 @@ namespace ShortUrl.Application.UseCases.Redirect
                 return string.Empty;
             }
 
-            var click = await _clickRepository.CreateEmptyClickByLinkIdAsync(link.Id);
+            var click = await _clickRepository.CreateBaseClickByLinkIdAsync(link.Id, request.HeadersDTO.ClientContext.IpAddress);
 
             var redirectDTO = new RedirectDTO(request.HeadersDTO, click.Id);
 

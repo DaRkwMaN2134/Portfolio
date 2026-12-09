@@ -4,7 +4,7 @@ namespace ShortUrl.Application.Interfaces
 {
     public interface IClientInfoParser
     {
-        public Task<ParserDTO?> GetInfoAsync(HeadersDTO headersDTO);
+        public Task<ParserDTO?> GetInfoAsync(HeadersDTO headersDTO, CancellationToken cancellationToken);
         public void CleanupDetectorCache();
     }
 }

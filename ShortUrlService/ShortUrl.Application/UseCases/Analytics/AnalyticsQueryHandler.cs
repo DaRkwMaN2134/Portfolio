@@ -5,12 +5,12 @@ using ShortUrl.Domain.Interfaces;
 
 namespace ShortUrl.Application.UseCases.Analitycs
 {
-    public class AnalytycsQueryHandler : IRequestHandler<AnalyticsQuery, AnalyticsResponseDTO?>
+    public class AnalyticsQueryHandler : IRequestHandler<AnalyticsQuery, AnalyticsResponseDTO?>
     {
         private readonly IClickRepository _clickRepository;
         private readonly ILinkRepository _linkRepository;
-        private readonly ILogger<AnalytycsQueryHandler> _logger;
-        public AnalytycsQueryHandler(IClickRepository clickRepository, ILinkRepository linkRepository, ILogger<AnalytycsQueryHandler> logger)
+        private readonly ILogger<AnalyticsQueryHandler> _logger;
+        public AnalyticsQueryHandler(IClickRepository clickRepository, ILinkRepository linkRepository, ILogger<AnalyticsQueryHandler> logger)
         {
             _clickRepository = clickRepository;
             _linkRepository = linkRepository;

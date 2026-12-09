@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Polly;
 using Serilog;
 using ShortUrl.Application.Behaviors;
 using ShortUrl.Application.DTO;
@@ -18,6 +19,10 @@ using ShortUrl.Infrastructure.Repository;
 using ShortUrl.Infrastructure.Services;
 using ShortUrl.Presentation;
 using ShortUrl.Presentation.ExceptionHandlers;
+using Polly.CircuitBreaker;
+using Polly.Timeout;
+using StackExchange.Redis;
+
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateBootstrapLogger();
@@ -35,9 +40,38 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
 
 builder.Services.AddStackExchangeRedisCache(options =>
 {
-    options.Configuration = builder.Configuration.GetConnectionString("Redis");
     options.InstanceName = "ShortUrl_";
+
+    var connectionString = builder.Configuration.GetConnectionString("Redis")!;
+    var configOptions = StackExchange.Redis.ConfigurationOptions.Parse(connectionString);
+
+    configOptions.ConnectTimeout = 150;
+    configOptions.SyncTimeout = 150;
+    configOptions.AsyncTimeout = 150;
+    configOptions.AbortOnConnectFail = false;
+    configOptions.ConnectRetry = 0;
+
+    options.ConfigurationOptions = configOptions;
 });
+
+
+
+builder.Services.AddResiliencePipeline("redis-fallback-pipeline", pipelineBuilder =>
+{
+    pipelineBuilder.AddCircuitBreaker(new CircuitBreakerStrategyOptions
+    {
+        FailureRatio = 0.5,
+        SamplingDuration = TimeSpan.FromSeconds(10),
+        MinimumThroughput = 2,
+        BreakDuration = TimeSpan.FromSeconds(60),
+        ShouldHandle = new PredicateBuilder()
+            .Handle<RedisConnectionException>()
+            .Handle<RedisTimeoutException>()
+    });
+    pipelineBuilder.AddTimeout(TimeSpan.FromMilliseconds(150));
+});
+
+
 
 var Assembly1 = typeof(RedirectCommand).Assembly;
 var Assembly2 = typeof(ShortenCommand).Assembly;
@@ -110,11 +144,12 @@ builder.Services.AddHostedService<CleanupDetectorCacheService>();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors("AllowAll");
 app.UseAuthorization();
-app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
 app.MapControllers();
 app.UseStaticFiles();

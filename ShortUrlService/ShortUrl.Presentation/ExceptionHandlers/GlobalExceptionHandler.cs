@@ -14,11 +14,18 @@ namespace ShortUrl.Presentation.ExceptionHandlers
 
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
+            _logger.LogError(exception, "РЕАЛЬНАЯ ОШИБКА 500: {Message}", exception.Message);
             if (exception is FluentValidation.ValidationException)
             {
                 httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
                 return true;
             }
+
+            if(exception is OperationCanceledException || exception is TaskCanceledException)
+            {
+                httpContext.Response.StatusCode = 499;
+                return true;
+            }    
 
             var (statusCode, problemDetails) = exception switch
             {
@@ -45,7 +52,7 @@ namespace ShortUrl.Presentation.ExceptionHandlers
 
             _logger.LogError(exception, "Произошла ошибка: {Message}", exception.Message);
             httpContext.Response.StatusCode = problemDetails.Status.Value;
-            await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+            await httpContext.Response.WriteAsJsonAsync(problemDetails);
 
             return true;
         }

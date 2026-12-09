@@ -4,9 +4,9 @@ using ShortUrl.Application.UseCases.Analitycs;
 
 namespace ShortUrl.Application.UseCases.Analytics
 {
-    public class AnalytycsQueryValidator : AbstractValidator<AnalyticsQuery>
+    public class AnalyticsQueryValidator : AbstractValidator<AnalyticsQuery>
     {
-        public AnalytycsQueryValidator()
+        public AnalyticsQueryValidator()
         {
             RuleFor(x => x.ShortCode).NotEmpty();
         }
