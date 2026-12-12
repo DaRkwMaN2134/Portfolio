@@ -20,6 +20,9 @@ namespace ShortUrl.Application.UseCases.ClickUpdate
 
         public async Task<bool> Handle(ClickUpdateCommand request, CancellationToken cancellationToken)
         {
+            if (cancellationToken.IsCancellationRequested)
+                return false;
+
             var linkid = await _linkRepository.GetLinkIdByShortCodeAsync(request.Data.ShortCode);
 
             if (linkid != null)

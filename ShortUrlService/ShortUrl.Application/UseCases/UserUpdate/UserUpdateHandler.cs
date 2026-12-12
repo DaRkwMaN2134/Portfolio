@@ -21,6 +21,9 @@ namespace ShortUrl.Application.UseCases.UserUpdate
 
         public async Task<bool> Handle(UserUpdateCommand request, CancellationToken cancellationToken)
         {
+            if (cancellationToken.IsCancellationRequested)
+                return false;
+
             var currentUser = await _userRepository.GetByDeviceIdAsync(request.DeviceId);
             if (currentUser != null)
             {

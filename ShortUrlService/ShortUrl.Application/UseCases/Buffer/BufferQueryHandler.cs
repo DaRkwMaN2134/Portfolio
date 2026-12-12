@@ -17,6 +17,9 @@ namespace ShortUrl.Application.UseCases.Buffer
 
         public async Task<List<BufferDTO>> Handle(BufferQuery query, CancellationToken cancellationToken)
         {
+            if (cancellationToken.IsCancellationRequested)
+                return null;
+
             var links = await _linkRepository.GetUserBufferAsync(query.DeviceId);
 
 

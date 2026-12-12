@@ -1,10 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
+﻿using MediatR;
+using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
-using ShortUrl.Application.Services;
+using ShortUrl.Application.UseCases.ClickInfoCollection;
+using System.Reflection;
 using System.Threading.Channels;
 
 namespace ShortUrl.Infrastructure.BackgroundServices
@@ -66,13 +68,13 @@ namespace ShortUrl.Infrastructure.BackgroundServices
     public class ClickChannelHandler : IChannelHandler<RedirectDTO>
     {
         private readonly IClientInfoParser _infoParser;
-        private readonly ClickService _clickService;
+        private readonly ISender _sender;
         private readonly ILogger<ClickChannelHandler> _logger;
 
-        public ClickChannelHandler(IClientInfoParser infoParser, ClickService clickService, ILogger<ClickChannelHandler> logger)
+        public ClickChannelHandler(IClientInfoParser infoParser, ISender sender, ILogger<ClickChannelHandler> logger)
         {
             _infoParser = infoParser;
-            _clickService = clickService;
+            _sender = sender;
             _logger = logger;
         }
 
@@ -80,7 +82,12 @@ namespace ShortUrl.Infrastructure.BackgroundServices
         {
             var info = await _infoParser.GetInfoAsync(redirectDTO.HeadersDTO, cancellationToken);
 
-            await _clickService.CollectionInfoForClickAsync(redirectDTO.ClickId, info);
+            var request = new ClickInfoCollectionCommand(
+                redirectDTO.ClickId,
+                info
+            );
+
+            await _sender.Send(request, cancellationToken);
         }
     }
 }

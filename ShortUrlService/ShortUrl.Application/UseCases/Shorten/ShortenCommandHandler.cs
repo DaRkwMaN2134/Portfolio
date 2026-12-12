@@ -22,6 +22,9 @@ namespace ShortUrl.Application.UseCases.Shorten
         }
         public async Task<string> Handle(ShortenCommand request, CancellationToken cancellationToken)
         {
+            if (cancellationToken.IsCancellationRequested)
+                return null;
+
             var user = await _userRepository.GetByDeviceIdAsync(request.DeviceId);
 
             if (user == null)

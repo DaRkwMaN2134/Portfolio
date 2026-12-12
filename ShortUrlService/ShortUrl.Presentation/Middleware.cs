@@ -1,4 +1,5 @@
-﻿using ShortUrl.Application.Services;
+﻿using MediatR;
+using ShortUrl.Application.UseCases.AnonymousUserLogin;
 
 namespace ShortUrl.Presentation
 {
@@ -13,7 +14,7 @@ namespace ShortUrl.Presentation
             _logger = logger;
         }
 
-        public async Task InvokeAsync(HttpContext context, UserService userService)
+        public async Task InvokeAsync(HttpContext context, ISender sender)
         {
             context.Response.Headers["Accept-CH"] = "Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List";
             context.Response.Headers["Critical-CH"] = "Sec-CH-UA-Model, Sec-CH-UA-Platform-Version, Sec-CH-UA-Full-Version-List";
@@ -23,7 +24,9 @@ namespace ShortUrl.Presentation
             {
                 if (Guid.TryParse(deviceId, out _) == true)
                 {
-                    var user = await userService.AnonymousUserLoginAsync(deviceId);
+                    var request = new AnonymousUserLoginCommand(deviceId);
+
+                    var user = await sender.Send(request, context.RequestAborted);
 
                     if (user == null)
                     {

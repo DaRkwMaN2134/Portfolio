@@ -26,6 +26,9 @@ namespace ShortUrl.Application.UseCases.Redirect
 
         public async Task<string> Handle(RedirectCommand request, CancellationToken cancellationToken)
         {
+            if (cancellationToken.IsCancellationRequested)
+                return null;
+
             var link = await _linkRepository.GetLinkByShortCodeAsync(request.ShortCode);
             if (link == null)
             {

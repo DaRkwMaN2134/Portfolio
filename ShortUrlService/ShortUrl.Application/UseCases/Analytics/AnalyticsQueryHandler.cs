@@ -19,6 +19,8 @@ namespace ShortUrl.Application.UseCases.Analitycs
 
         public async Task<AnalyticsResponseDTO?> Handle(AnalyticsQuery request, CancellationToken cancellationToken)
         {
+            if (cancellationToken.IsCancellationRequested)
+                return null;
 
             var linkId = await _linkRepository.GetLinkIdByShortCodeAsync(request.ShortCode);
             if (linkId == null)

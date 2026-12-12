@@ -21,11 +21,15 @@ namespace ShortUrl.Presentation.ExceptionHandlers
                 return true;
             }
 
-            if(exception is OperationCanceledException || exception is TaskCanceledException)
+            if (exception is OperationCanceledException || exception is TaskCanceledException)
             {
-                httpContext.Response.StatusCode = 499;
+                httpContext.Response.StatusCode = 499; // 499 = Client Closed Request
+
+                _logger.LogInformation("Запрос отменен клиентом: {Method} {Path}",
+                    httpContext.Request.Method, httpContext.Request.Path);
+
                 return true;
-            }    
+            }
 
             var (statusCode, problemDetails) = exception switch
             {

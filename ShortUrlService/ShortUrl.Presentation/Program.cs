@@ -5,7 +5,6 @@ using Serilog;
 using ShortUrl.Application.Behaviors;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
-using ShortUrl.Application.Services;
 using ShortUrl.Application.UseCases.Analitycs;
 using ShortUrl.Application.UseCases.Buffer;
 using ShortUrl.Application.UseCases.ClickUpdate;
@@ -20,7 +19,6 @@ using ShortUrl.Infrastructure.Services;
 using ShortUrl.Presentation;
 using ShortUrl.Presentation.ExceptionHandlers;
 using Polly.CircuitBreaker;
-using Polly.Timeout;
 using StackExchange.Redis;
 
 Log.Logger = new LoggerConfiguration()
@@ -119,9 +117,6 @@ builder.Services.AddScoped<IClientInfoParser, ClientInfoParser>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ILinkRepository, LinkRepository>();
 builder.Services.AddScoped<IClickRepository, ClickRepository>();
-
-builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<ClickService>();
 
 
 builder.Services.AddCors(options =>
