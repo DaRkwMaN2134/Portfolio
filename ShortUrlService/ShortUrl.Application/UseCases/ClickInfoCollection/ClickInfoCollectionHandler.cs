@@ -32,7 +32,7 @@ namespace ShortUrl.Application.UseCases.ClickInfoCollection
                 request.ParserDTO.ClientContext.UtmCampaign
                 );
 
-            await _clickRepository.BackendUpdateClickAsync(request.ClickId, clickUpdate);
+            await _clickRepository.BackendUpdateClickAsync(request.ClickId, clickUpdate, cancellationToken);
             _logger.LogInformation("[CollectionInfoForClickAsync] ИНФОРМАЦИЯ О КЛИКЕ УСПЕШНО ОБНОВЛЕНА. Id КЛИКА: {ClickId}", request.ClickId);
         }
     }

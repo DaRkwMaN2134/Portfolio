@@ -20,7 +20,7 @@ namespace ShortUrl.Application.UseCases.AnonymousUserLogin
             if (cancellationToken.IsCancellationRequested)
                 return null;
 
-            var user = await _userRepository.GetOrCreateUserAsync(request.DeviceId);
+            var user = await _userRepository.GetOrCreateUserAsync(request.DeviceId, cancellationToken);
             _logger.LogInformation("[МЕТОД AnonymousUserLoginAsync] ЮЗЕР {DeviceId} УСПЕШНО НАЙДЕН ИЛИ СОЗДАН", request.DeviceId);
             return user;
         }

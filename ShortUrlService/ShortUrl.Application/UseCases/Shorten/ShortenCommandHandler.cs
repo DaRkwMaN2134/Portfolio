@@ -25,7 +25,7 @@ namespace ShortUrl.Application.UseCases.Shorten
             if (cancellationToken.IsCancellationRequested)
                 return null;
 
-            var user = await _userRepository.GetByDeviceIdAsync(request.DeviceId);
+            var user = await _userRepository.GetByDeviceIdAsync(request.DeviceId, cancellationToken);
 
             if (user == null)
             {
@@ -33,7 +33,7 @@ namespace ShortUrl.Application.UseCases.Shorten
                 return string.Empty;
             }
 
-            var shortСode = await ShortenLinkAsync(request.LongUrl, user);
+            var shortСode = await ShortenLinkAsync(request.LongUrl, user, cancellationToken);
 
             if (string.IsNullOrEmpty(shortСode))
             {
@@ -44,10 +44,10 @@ namespace ShortUrl.Application.UseCases.Shorten
             return shortСode;
         }
 
-        private async Task<string> ShortenLinkAsync(string longUrl, User creator)
+        private async Task<string> ShortenLinkAsync(string longUrl, User creator, CancellationToken cancellationToken)
         {
             string shortСode = string.Empty;
-            var existLink = await _linkRepository.GetUserLinkAsync(longUrl, creator.DeviceId);
+            var existLink = await _linkRepository.GetUserLinkAsync(longUrl, creator.DeviceId, cancellationToken);
             if (existLink != null)
             {
                 shortСode = existLink.ShortCode;
@@ -56,7 +56,7 @@ namespace ShortUrl.Application.UseCases.Shorten
             {
                 _logger.LogInformation("[ShortenCommandHandler] НАЧАЛОСЬ СОЗДАНИЕ КОРОТКОГО КОДА ДЛЯ ПОЛЬЗОВАТЕЛЯ {DeviceId}", creator.DeviceId);
                 var shortLink = CreateShortenLink(longUrl, null);
-                var link = await _linkRepository.CreateLinkAsync(longUrl, shortLink, creator);
+                var link = await _linkRepository.CreateLinkAsync(longUrl, shortLink, creator, cancellationToken);
 
                 if (link != null)
                 {
@@ -76,7 +76,7 @@ namespace ShortUrl.Application.UseCases.Shorten
                         _logger.LogInformation("[ShortenCommandHandler] НАЧАЛОСЬ СОЗДАНИЕ С СОЛЬЮ. ПОПЫТКА {Attempt}", i + 1);
                         var salt = Guid.NewGuid().ToString();
                         var shortLinkSalt = CreateShortenLink(longUrl, salt);
-                        var linkSalt = await _linkRepository.CreateLinkAsync(longUrl, shortLinkSalt, creator);
+                        var linkSalt = await _linkRepository.CreateLinkAsync(longUrl, shortLinkSalt, creator, cancellationToken);
 
                         if (linkSalt == null)
                         {

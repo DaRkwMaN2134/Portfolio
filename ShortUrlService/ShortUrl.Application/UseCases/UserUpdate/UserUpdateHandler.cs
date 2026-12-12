@@ -24,7 +24,7 @@ namespace ShortUrl.Application.UseCases.UserUpdate
             if (cancellationToken.IsCancellationRequested)
                 return false;
 
-            var currentUser = await _userRepository.GetByDeviceIdAsync(request.DeviceId);
+            var currentUser = await _userRepository.GetByDeviceIdAsync(request.DeviceId, cancellationToken);
             if (currentUser != null)
             {
                 var info = await _infoParser.GetInfoAsync(request.HeadersDTO, cancellationToken);
@@ -36,7 +36,7 @@ namespace ShortUrl.Application.UseCases.UserUpdate
                 currentUser.Resolution = request.Data.Resolution;
                 currentUser.IpAddress = request.IpAddress;
                 _logger.LogInformation("[UserUpdateHandler] ДАННЫЕ О ЮЗЕРЕ {DeviceId} УСПЕШНО ОБНОВЛЕНЫ", request.DeviceId);
-                await _userRepository.UpdateUserAsync(currentUser);
+                await _userRepository.UpdateUserAsync(currentUser, cancellationToken);
                 return true;
             }
             else

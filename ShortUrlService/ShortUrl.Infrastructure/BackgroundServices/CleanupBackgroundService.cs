@@ -16,17 +16,17 @@ namespace ShortUrl.Infrastructure.BackgroundServices
             _logger = logger;
         }
 
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
-            while(!stoppingToken.IsCancellationRequested)
+            while(!cancellationToken.IsCancellationRequested)
             {
                 try
                 {
                     await using var scope = _scopeFactory.CreateAsyncScope();
                     var userrep = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-                    await userrep.CleanupAnonymousUsersAsync();
+                    await userrep.CleanupAnonymousUsersAsync(cancellationToken);
                 }
-                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
                     break;
                 }
@@ -36,7 +36,7 @@ namespace ShortUrl.Infrastructure.BackgroundServices
                 }
                 try
                 {
-                    await Task.Delay(TimeSpan.FromDays(1), stoppingToken);
+                    await Task.Delay(TimeSpan.FromDays(1), cancellationToken);
                 }
                 catch (OperationCanceledException)
                 {
@@ -56,9 +56,9 @@ namespace ShortUrl.Infrastructure.BackgroundServices
             _logger = logger;
         }
 
-        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
-            while (!stoppingToken.IsCancellationRequested)
+            while (!cancellationToken.IsCancellationRequested)
             {
                 try
                 {
@@ -67,7 +67,7 @@ namespace ShortUrl.Infrastructure.BackgroundServices
                     clientInfoParser.CleanupDetectorCache();
 
                 }
-                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
                     break;
                 }
@@ -79,7 +79,7 @@ namespace ShortUrl.Infrastructure.BackgroundServices
 
                 try
                 {
-                    await Task.Delay(TimeSpan.FromDays(1), stoppingToken);
+                    await Task.Delay(TimeSpan.FromDays(1), cancellationToken);
                 }
                 catch (OperationCanceledException)
                 {

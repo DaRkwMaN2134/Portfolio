@@ -139,13 +139,27 @@ builder.Services.AddHostedService<CleanupDetectorCacheService>();
 
 var app = builder.Build();
 
+
+
+
 app.UseExceptionHandler();
 
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors("AllowAll");
 app.UseAuthorization();
-app.UseSerilogRequestLogging();
+
+app.UseSerilogRequestLogging(options =>
+{
+    options.GetLevel = (httpContext, elapsed, ex) =>
+    {
+        if (httpContext.Response.StatusCode == 499 || ex is OperationCanceledException)
+            return Serilog.Events.LogEventLevel.Debug;
+
+        return Serilog.Events.LogEventLevel.Information;
+    };
+});
+
 app.MapControllers();
 app.UseStaticFiles();
 

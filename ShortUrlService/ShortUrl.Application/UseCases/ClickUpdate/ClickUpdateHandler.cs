@@ -23,11 +23,11 @@ namespace ShortUrl.Application.UseCases.ClickUpdate
             if (cancellationToken.IsCancellationRequested)
                 return false;
 
-            var linkid = await _linkRepository.GetLinkIdByShortCodeAsync(request.Data.ShortCode);
+            var linkid = await _linkRepository.GetLinkIdByShortCodeAsync(request.Data.ShortCode, cancellationToken);
 
             if (linkid != null)
             {
-                var result = await UpdateExternalInfoForClick(request.Data);
+                var result = await UpdateExternalInfoForClick(request.Data, cancellationToken);
 
                 if (!result) return false;
 
@@ -41,15 +41,15 @@ namespace ShortUrl.Application.UseCases.ClickUpdate
             }
         }
 
-        private async Task<bool>UpdateExternalInfoForClick(FrontendClickUpdateRequest data)
+        private async Task<bool>UpdateExternalInfoForClick(FrontendClickUpdateRequest data, CancellationToken cancellationToken)
         {
-            var click = await _clickRepository.GetByIdAsync(data.ClickId);
+            var click = await _clickRepository.GetByIdAsync(data.ClickId, cancellationToken);
             if (click != null)
             {
                 var clickUpdate = new FrontendClickUpdateData(data.Resolution, data.TimeZone, data.DeviceLocalTime,
                     data.UtmSource, data.UtmMedium, data.UtmCampaign);
 
-                await _clickRepository.FrontendUpdateClickAsync(data.ClickId, clickUpdate);
+                await _clickRepository.FrontendUpdateClickAsync(data.ClickId, clickUpdate, cancellationToken);
                 _logger.LogInformation("[ClickUpdateHandler] ИНФОРМАЦИЯ О КЛИКЕ УСПЕШНО ОБНОВЛЕНА. Id КЛИКА: {ClickId}", click.Id);
                 return true;
             }

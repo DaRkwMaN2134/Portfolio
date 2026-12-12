@@ -29,14 +29,14 @@ namespace ShortUrl.Application.UseCases.Redirect
             if (cancellationToken.IsCancellationRequested)
                 return null;
 
-            var link = await _linkRepository.GetLinkByShortCodeAsync(request.ShortCode);
+            var link = await _linkRepository.GetLinkByShortCodeAsync(request.ShortCode, cancellationToken);
             if (link == null)
             {
                 _logger.LogWarning("[RedirectCommandHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} не найдена", request.ShortCode);
                 return string.Empty;
             }
 
-            var click = await _clickRepository.CreateBaseClickByLinkIdAsync(link.Id, request.HeadersDTO.ClientContext.IpAddress);
+            var click = await _clickRepository.CreateBaseClickByLinkIdAsync(link.Id, request.HeadersDTO.ClientContext.IpAddress, cancellationToken);
 
             var redirectDTO = new RedirectDTO(request.HeadersDTO, click.Id);
 

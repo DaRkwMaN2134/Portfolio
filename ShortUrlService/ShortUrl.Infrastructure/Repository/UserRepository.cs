@@ -15,7 +15,7 @@ namespace ShortUrl.Infrastructure.Repository
             _logger = logger;
         }
 
-        public async Task<User?> GetOrCreateUserAsync(string deviceId)
+        public async Task<User?> GetOrCreateUserAsync(string deviceId, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(deviceId)) return null;
 
@@ -24,7 +24,7 @@ namespace ShortUrl.Infrastructure.Repository
                     VALUES ({deviceId}, {DateTime.UtcNow}, {null}, {null}, {null}, {null}, {null}, {DateTime.UtcNow}, {false})
                     ON CONFLICT (""DeviceId"") DO UPDATE
                     SET ""LastSeenAt"" = EXCLUDED.""LastSeenAt""
-                    RETURNING *").ToListAsync();
+                    RETURNING *").ToListAsync(cancellationToken);
 
             var user = createUser.First();
             return user;
@@ -37,10 +37,10 @@ namespace ShortUrl.Infrastructure.Repository
 
 
 
-        public async Task<User?> GetByDeviceIdAsync(string deviceId)
+        public async Task<User?> GetByDeviceIdAsync(string deviceId, CancellationToken cancellationToken)
         {
             if(string.IsNullOrEmpty(deviceId)) return null;
-            var user = await _dbContext.users.FirstOrDefaultAsync(d => d.DeviceId == deviceId);
+            var user = await _dbContext.users.FirstOrDefaultAsync(d => d.DeviceId == deviceId, cancellationToken);
             if (user == null)
             {
                 _logger.LogInformation("[Юзер по DEVICE ID {DeviceId} не найден]", deviceId);
@@ -52,10 +52,10 @@ namespace ShortUrl.Infrastructure.Repository
             }
         }
 
-        public async Task<User?> GetByUserIdAsync(string userId)
+        public async Task<User?> GetByUserIdAsync(string userId, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(userId)) return null;
-            var user = await _dbContext.users.FirstOrDefaultAsync(d => d.UserId == userId);
+            var user = await _dbContext.users.FirstOrDefaultAsync(d => d.UserId == userId, cancellationToken);
             if (user == null)
             {
                 _logger.LogInformation("[Юзер по USER ID {UserId} не найден]", userId);
@@ -69,17 +69,17 @@ namespace ShortUrl.Infrastructure.Repository
 
 
 
-        public async Task UpdateUserAsync(User currentUser)
+        public async Task UpdateUserAsync(User currentUser, CancellationToken cancellationToken)
         {
             if (currentUser == null) return;
 
             _dbContext.users.Update(currentUser);
-            await _dbContext.SaveChangesAsync();
+            await _dbContext.SaveChangesAsync(cancellationToken);
         }
 
-        public async Task CleanupAnonymousUsersAsync()
+        public async Task CleanupAnonymousUsersAsync(CancellationToken cancellationToken)
         {
-            await _dbContext.users.Where(r => r.IsRegistered == false && r.LastSeenAt < DateTime.UtcNow.AddDays(-30)).ExecuteDeleteAsync();
+            await _dbContext.users.Where(r => r.IsRegistered == false && r.LastSeenAt < DateTime.UtcNow.AddDays(-30)).ExecuteDeleteAsync(cancellationToken);
         }
     }
 }

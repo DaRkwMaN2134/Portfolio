@@ -23,9 +23,9 @@ namespace ShortUrl.Infrastructure.Repository
             return click.Id;
         }*/
 
-        public async Task<Click?> GetByIdAsync(long clickId)
+        public async Task<Click?> GetByIdAsync(long clickId, CancellationToken cancellationToken)
         {
-            var click = await _dbContext.clicks.FirstOrDefaultAsync(l => l.Id == clickId); 
+            var click = await _dbContext.clicks.FirstOrDefaultAsync(l => l.Id == clickId, cancellationToken); 
 
             if (click != null)
             {
@@ -38,7 +38,7 @@ namespace ShortUrl.Infrastructure.Repository
             }
         }
 
-        public async Task BackendUpdateClickAsync(long clickId, BackendClickUpdateData updateClick)
+        public async Task BackendUpdateClickAsync(long clickId, BackendClickUpdateData updateClick, CancellationToken cancellationToken)
         {
             await _dbContext.clicks
                 .Where(c => c.Id == clickId)
@@ -50,10 +50,10 @@ namespace ShortUrl.Infrastructure.Repository
                 .SetProperty(c => c.UtmMedium, c => updateClick.UtmMedium ?? c.UtmMedium)
                 .SetProperty(c => c.UtmCampaign, c => updateClick.UtmCampaign ?? c.UtmCampaign)
                 .SetProperty(c => c.Language, c => updateClick.Language ?? c.Language)
-                .SetProperty(c => c.Browser, c => updateClick.Browser ?? c.Browser));
+                .SetProperty(c => c.Browser, c => updateClick.Browser ?? c.Browser), cancellationToken);
         }
 
-        public async Task FrontendUpdateClickAsync(long clickId, FrontendClickUpdateData updateClick)
+        public async Task FrontendUpdateClickAsync(long clickId, FrontendClickUpdateData updateClick, CancellationToken cancellationToken)
         {
             await _dbContext.clicks
                 .Where(c => c.Id == clickId)
@@ -63,23 +63,23 @@ namespace ShortUrl.Infrastructure.Repository
                 .SetProperty(c => c.UtmMedium, c => updateClick.UtmMedium ?? c.UtmMedium)
                 .SetProperty(c => c.UtmCampaign, c => updateClick.UtmCampaign ?? c.UtmCampaign)
                 .SetProperty(c => c.TimeZone, c => updateClick.TimeZone ?? c.TimeZone)
-                .SetProperty(c => c.DeviceLocalTime, c => updateClick.DeviceLocalTime ?? c.DeviceLocalTime));
+                .SetProperty(c => c.DeviceLocalTime, c => updateClick.DeviceLocalTime ?? c.DeviceLocalTime), cancellationToken);
         }
 
 
 
 
-        public async Task<(int ClickCount, List<Click> LastClick, int UniqueIp)> GetClickAsync(long linkId)
+        public async Task<(int ClickCount, List<Click> LastClick, int UniqueIp)> GetClickAsync(long linkId, CancellationToken cancellationToken)
         {
-            var clickCount = await _dbContext.clicks.Where(l => l.LinkId == linkId).CountAsync();
-            var lastClicks = await _dbContext.clicks.Where(l => l.LinkId == linkId).OrderByDescending(l => l.CreatedAt).Take(5).ToListAsync();
-            var uniqueIpCount = await _dbContext.clicks.Where(l => l.LinkId == linkId).Select(i => i.IpAddress).Distinct().CountAsync();
+            var clickCount = await _dbContext.clicks.Where(l => l.LinkId == linkId).CountAsync(cancellationToken);
+            var lastClicks = await _dbContext.clicks.Where(l => l.LinkId == linkId).OrderByDescending(l => l.CreatedAt).Take(5).ToListAsync(cancellationToken);
+            var uniqueIpCount = await _dbContext.clicks.Where(l => l.LinkId == linkId).Select(i => i.IpAddress).Distinct().CountAsync(cancellationToken);
 
             return (clickCount, lastClicks, uniqueIpCount);
 
         }
 
-        public async Task<Click> CreateBaseClickByLinkIdAsync(long linkId, string ipAddress)
+        public async Task<Click> CreateBaseClickByLinkIdAsync(long linkId, string ipAddress, CancellationToken cancellationToken)
         {
             Click click = new Click
             {
@@ -90,7 +90,7 @@ namespace ShortUrl.Infrastructure.Repository
             };
 
             _dbContext.clicks.Add(click);
-            await _dbContext.SaveChangesAsync();
+            await _dbContext.SaveChangesAsync(cancellationToken);
             return click;
         }
     }

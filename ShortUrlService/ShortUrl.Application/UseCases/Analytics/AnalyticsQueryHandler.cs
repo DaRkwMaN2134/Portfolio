@@ -22,20 +22,20 @@ namespace ShortUrl.Application.UseCases.Analitycs
             if (cancellationToken.IsCancellationRequested)
                 return null;
 
-            var linkId = await _linkRepository.GetLinkIdByShortCodeAsync(request.ShortCode);
+            var linkId = await _linkRepository.GetLinkIdByShortCodeAsync(request.ShortCode, cancellationToken);
             if (linkId == null)
             {
                 _logger.LogWarning("[AnalitycsQueryHandler] ССЫЛКА ПО КОРОТКОМУ КОДУ {ShortCode} НЕ БЫЛА НАЙДЕНА", request.ShortCode);
                 return null;
             }
-            var analytics = await ClickAnalitycsAsync(linkId.Value);
+            var analytics = await ClickAnalitycsAsync(linkId.Value, cancellationToken);
             _logger.LogInformation("[AnalitycsQueryHandler] АНАЛИТИКА УСПЕШНО БЫЛА НАЙДЕНА ДЛЯ ССЫЛКИ {LinkId}", linkId.Value);
             return analytics;
         }
 
-        private async Task<AnalyticsResponseDTO> ClickAnalitycsAsync(long linkId)
+        private async Task<AnalyticsResponseDTO> ClickAnalitycsAsync(long linkId, CancellationToken cancellationToken)
         {
-            var clicks = await _clickRepository.GetClickAsync(linkId);
+            var clicks = await _clickRepository.GetClickAsync(linkId, cancellationToken);
             var analytics = new AnalyticsResponseDTO
             {
                 TotalClicks = clicks.ClickCount,

@@ -20,7 +20,7 @@ namespace ShortUrl.Application.UseCases.Buffer
             if (cancellationToken.IsCancellationRequested)
                 return null;
 
-            var links = await _linkRepository.GetUserBufferAsync(query.DeviceId);
+            var links = await _linkRepository.GetUserBufferAsync(query.DeviceId, cancellationToken);
 
 
             var buffer = links.Select(l => new BufferDTO
