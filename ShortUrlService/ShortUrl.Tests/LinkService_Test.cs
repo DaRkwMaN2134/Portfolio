@@ -4,7 +4,6 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
-using ShortUrl.Application.Services;
 using ShortUrl.Domain.Interfaces;
 using ShortUrl.Domain.Models;
 using ShortUrl.Application.UseCases.Shorten;
@@ -47,16 +46,16 @@ namespace ShortUrl.Tests
             Link? savedLink = null;
 
             _userRepoMock
-            .Setup(u => u.GetByDeviceIdAsync(request.DeviceId))
+            .Setup(u => u.GetByDeviceIdAsync(request.DeviceId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
 
             _linkRepoMock
-                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user.DeviceId))
+                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user.DeviceId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() => savedLink);
 
             _linkRepoMock
-                .Setup(l => l.CreateLinkAsync(request.LongUrl, It.IsAny<string>(), user))
-                .ReturnsAsync((string url, string code, User creator) =>
+                .Setup(l => l.CreateLinkAsync(request.LongUrl, It.IsAny<string>(), user, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((string url, string code, User creator, CancellationToken _) =>
                 {
                     savedLink = new Link { ShortCode = code };
                     return savedLink;
@@ -96,17 +95,17 @@ namespace ShortUrl.Tests
             var generatedCodes = new List<string>();
 
             _userRepoMock
-                .Setup(u => u.GetByDeviceIdAsync(request.DeviceId))
+                .Setup(u => u.GetByDeviceIdAsync(request.DeviceId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(user);
 
             _linkRepoMock
-                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user.DeviceId))
+                .Setup(l => l.GetUserLinkAsync(request.LongUrl, user.DeviceId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Link?)null);
 
 
             _linkRepoMock
-                .Setup(l => l.CreateLinkAsync(request.LongUrl, It.IsAny<string>(), user))
-                .ReturnsAsync((string url, string code, User creator) =>
+                .Setup(l => l.CreateLinkAsync(request.LongUrl, It.IsAny<string>(), user, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((string url, string code, User creator, CancellationToken _) =>
                 {
                     generatedCodes.Add(code);
 
