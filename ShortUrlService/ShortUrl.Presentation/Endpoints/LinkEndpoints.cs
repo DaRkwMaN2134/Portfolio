@@ -4,7 +4,7 @@ using ShortUrl.Application.UseCases.Buffer;
 using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Application.UseCases.Shorten;
 
-namespace ShortUrl.Presentation
+namespace ShortUrl.Presentation.Endpoints
 {
     public static class LinkEndpoints
     {

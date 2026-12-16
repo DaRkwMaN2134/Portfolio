@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using ShortUrl.Application.UseCases.Analitycs;
 
-namespace ShortUrl.Presentation
+namespace ShortUrl.Presentation.Endpoints
 {
     public static class AnalyticsEndpoint
     {

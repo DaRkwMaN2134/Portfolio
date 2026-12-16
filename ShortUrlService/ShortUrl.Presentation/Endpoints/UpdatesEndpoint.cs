@@ -3,7 +3,7 @@ using ShortUrl.Application.DTO;
 using ShortUrl.Application.UseCases.ClickUpdate;
 using ShortUrl.Application.UseCases.UserUpdate;
 
-namespace ShortUrl.Presentation
+namespace ShortUrl.Presentation.Endpoints
 {
     public static class UpdatesEndpoint
     {

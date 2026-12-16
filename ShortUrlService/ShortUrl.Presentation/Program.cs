@@ -20,6 +20,7 @@ using ShortUrl.Presentation;
 using ShortUrl.Presentation.ExceptionHandlers;
 using Polly.CircuitBreaker;
 using StackExchange.Redis;
+using ShortUrl.Presentation.Endpoints;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -160,13 +161,14 @@ app.UseSerilogRequestLogging(options =>
     };
 });
 
-app.MapControllers();
 app.UseStaticFiles();
-
+app.UseRouting();
 app.UseMiddleware<Middleware>();
+app.MapControllers();
 app.MapLinkEndpoints();
 app.MapAnalyticsEndpoints();
 app.MapUpdateEndpoints();
+app.CreatingEndpoints();
 
 
 app.Run();
