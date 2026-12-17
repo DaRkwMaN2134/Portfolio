@@ -17,6 +17,8 @@ namespace ShortUrl.Infrastructure.Services
 {
     public class ClientInfoParser : IClientInfoParser
     {
+        private readonly ILogger<ClientInfoParser> _logger;
+        private readonly ResiliencePipeline _pipeline;
         private readonly IDistributedCache _distributedCache;
         private readonly IMemoryCache _memoryCache;
         private static readonly MemoryCacheEntryOptions _memoryCacheOptions = new()
@@ -32,8 +34,6 @@ namespace ShortUrl.Infrastructure.Services
             AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5),
             SlidingExpiration = TimeSpan.FromMinutes(2)
         };
-        private readonly ILogger<ClientInfoParser> _logger;
-        private readonly ResiliencePipeline _pipeline;
 
         public ClientInfoParser(IDistributedCache redisCache, ILogger<ClientInfoParser> logger, ResiliencePipelineProvider<string> pipelineProvider,
             IMemoryCache memoryCache)
@@ -43,6 +43,7 @@ namespace ShortUrl.Infrastructure.Services
             _pipeline = pipelineProvider.GetPipeline("redis-fallback-pipeline");
             _memoryCache = memoryCache;
         }
+
         public async Task<ParserDTO?> GetInfoAsync(HeadersDTO headersDTO, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(headersDTO.UserAgent) || headersDTO.Headers == null) return null;
@@ -111,7 +112,7 @@ namespace ShortUrl.Infrastructure.Services
                           or RedisTimeoutException
                           or TimeoutRejectedException)
             {
-                _logger.LogWarning(ex, "Ошибка подключения к Redis. Переход в режим работы без кэша.");
+                _logger.LogDebug("Ошибка обращения к Redis, используется локальный кэш");
             }
         }
 
@@ -139,7 +140,7 @@ namespace ShortUrl.Infrastructure.Services
                           or RedisTimeoutException
                           or TimeoutRejectedException)
             {
-                _logger.LogWarning(ex, "Ошибка подключения к Redis. Переход в режим работы без кэша.");
+                _logger.LogDebug("Ошибка обращения к Redis, используется локальный кэш");
             }
             return null;
         }

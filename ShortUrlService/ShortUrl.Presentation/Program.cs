@@ -1,7 +1,10 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Polly;
+using Polly.CircuitBreaker;
+using Polly.Timeout;
 using Serilog;
+using Serilog.Core;
 using ShortUrl.Application.Behaviors;
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.Interfaces;
@@ -17,10 +20,9 @@ using ShortUrl.Infrastructure.BackgroundServices;
 using ShortUrl.Infrastructure.Repository;
 using ShortUrl.Infrastructure.Services;
 using ShortUrl.Presentation;
-using ShortUrl.Presentation.ExceptionHandlers;
-using Polly.CircuitBreaker;
-using StackExchange.Redis;
 using ShortUrl.Presentation.Endpoints;
+using ShortUrl.Presentation.ExceptionHandlers;
+using StackExchange.Redis;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -57,6 +59,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
 
 builder.Services.AddResiliencePipeline("redis-fallback-pipeline", pipelineBuilder =>
 {
+    var isDown = 0;
     pipelineBuilder.AddCircuitBreaker(new CircuitBreakerStrategyOptions
     {
         FailureRatio = 0.5,
@@ -66,6 +69,26 @@ builder.Services.AddResiliencePipeline("redis-fallback-pipeline", pipelineBuilde
         ShouldHandle = new PredicateBuilder()
             .Handle<RedisConnectionException>()
             .Handle<RedisTimeoutException>()
+            .Handle<TimeoutRejectedException>(),
+
+        OnOpened = args =>
+        {
+            if (Interlocked.Exchange(ref isDown, 1) == 0)
+                Log.Warning("Redis недоступен, цепь разомкнута");
+            return ValueTask.CompletedTask;
+        },
+        OnClosed = args =>
+        {
+            if (Interlocked.Exchange(ref isDown, 0) == 1)
+                Log.Information("Redis восстановлен, цепь замкнута");
+            return ValueTask.CompletedTask;
+        },
+        OnHalfOpened = args =>
+        {
+            Log.Debug("Пробный запрос в half-open");
+            return ValueTask.CompletedTask;
+        }
+
     });
     pipelineBuilder.AddTimeout(TimeSpan.FromMilliseconds(150));
 });
