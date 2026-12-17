@@ -15,19 +15,17 @@ namespace ShortUrl.Infrastructure.Repository
             _logger = logger;
         }
 
-        public async Task<User?> GetOrCreateUserAsync(string deviceId, CancellationToken cancellationToken)
+        public async Task UpdateOrCreateUserAsync(string deviceId, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrEmpty(deviceId)) return null;
+            if (string.IsNullOrEmpty(deviceId)) return;
 
-            var createUser = await _dbContext.users.FromSqlInterpolated($@"
+            var time = DateTime.UtcNow;
+
+            await _dbContext.Database.ExecuteSqlInterpolatedAsync($@"
                     INSERT INTO ""users"" (""DeviceId"", ""LastSeenAt"", ""UserId"", ""IpAddress"", ""Device"", ""OS"", ""Resolution"", ""CreatedAt"", ""IsRegistered"")
-                    VALUES ({deviceId}, {DateTime.UtcNow}, {null}, {null}, {null}, {null}, {null}, {DateTime.UtcNow}, {false})
+                    VALUES ({deviceId}, {time}, {null}, {null}, {null}, {null}, {null}, {time}, {false})
                     ON CONFLICT (""DeviceId"") DO UPDATE
-                    SET ""LastSeenAt"" = EXCLUDED.""LastSeenAt""
-                    RETURNING *").ToListAsync(cancellationToken);
-
-            var user = createUser.First();
-            return user;
+                    SET ""LastSeenAt"" = EXCLUDED.""LastSeenAt""", cancellationToken);
         }
 
         /* public async Task CreateRegisteredUserAsync(string deviceid, string userid)  добавим реализацию когда нужно будет добавить JWT для юзера

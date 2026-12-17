@@ -5,7 +5,7 @@ using ShortUrl.Domain.Models;
 
 namespace ShortUrl.Application.UseCases.AnonymousUserLogin
 {
-    public class AnonymousUserLoginHandler : IRequestHandler<AnonymousUserLoginCommand, User?>
+    public class AnonymousUserLoginHandler : IRequestHandler<AnonymousUserLoginCommand>
     {
         private readonly IUserRepository _userRepository;
         private readonly ILogger<AnonymousUserLoginHandler> _logger;
@@ -15,14 +15,13 @@ namespace ShortUrl.Application.UseCases.AnonymousUserLogin
             _logger = logger;
         }
 
-        public async Task<User?> Handle(AnonymousUserLoginCommand request, CancellationToken cancellationToken)
+        public async Task Handle(AnonymousUserLoginCommand request, CancellationToken cancellationToken)
         {
             if (cancellationToken.IsCancellationRequested)
-                return null;
+                return;
 
-            var user = await _userRepository.GetOrCreateUserAsync(request.DeviceId, cancellationToken);
+            await _userRepository.UpdateOrCreateUserAsync(request.DeviceId, cancellationToken);
             _logger.LogInformation("[МЕТОД AnonymousUserLoginAsync] ЮЗЕР {DeviceId} УСПЕШНО НАЙДЕН ИЛИ СОЗДАН", request.DeviceId);
-            return user;
         }
     }
 }

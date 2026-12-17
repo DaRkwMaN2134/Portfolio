@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using Microsoft.AspNetCore.Mvc;
 using ShortUrl.Application.UseCases.AnonymousUserLogin;
 using ShortUrl.Presentation.Attributes;
 
@@ -9,21 +8,21 @@ namespace ShortUrl.Presentation.Endpoints
     {
         public static void CreatingEndpoints(this WebApplication app)
         {
-            app.MapPost("/s/create", CreateUserEndpoint).WithMetadata(new SkipDeviceCheckAttribute()); ;
+            app.MapPost("/s/create", CreateUserEndpoint).WithMetadata(new SkipDeviceCheckAttribute());
         }
 
         private static async Task<IResult> CreateUserEndpoint(HttpContext context,
             CancellationToken cancellationToken, ISender sender)
         {
-
             if (context.Request.Cookies.TryGetValue("DeviceId", out var existingId) && !string.IsNullOrEmpty(existingId) 
                 && Guid.TryParse(existingId, out _))
             {
+                var existingCommand = new AnonymousUserLoginCommand(existingId);
+                await sender.Send(existingCommand, cancellationToken);
                 return Results.Ok();
             }
 
             var deviceId = Guid.NewGuid().ToString();
-
             var request = new AnonymousUserLoginCommand(deviceId);
 
             await sender.Send(request, context.RequestAborted);
