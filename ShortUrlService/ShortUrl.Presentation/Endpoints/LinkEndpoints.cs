@@ -3,6 +3,7 @@ using ShortUrl.Application.DTO;
 using ShortUrl.Application.UseCases.Buffer;
 using ShortUrl.Application.UseCases.Redirect;
 using ShortUrl.Application.UseCases.Shorten;
+using ShortUrl.Presentation.Attributes;
 
 namespace ShortUrl.Presentation.Endpoints
 {
@@ -12,7 +13,7 @@ namespace ShortUrl.Presentation.Endpoints
         {
             app.MapGet("/b/buffer", BufferEndpoint);
             app.MapPost("/shorten", ShortenEndpoint);
-            app.MapGet("/s/{shortcode}", RedirectEndpoint);
+            app.MapGet("/s/{shortcode}", RedirectEndpoint).WithMetadata(new SkipDeviceCheckAttribute());
         }
 
 

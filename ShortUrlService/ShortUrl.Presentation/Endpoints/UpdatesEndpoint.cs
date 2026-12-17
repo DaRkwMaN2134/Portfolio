@@ -2,6 +2,7 @@
 using ShortUrl.Application.DTO;
 using ShortUrl.Application.UseCases.ClickUpdate;
 using ShortUrl.Application.UseCases.UserUpdate;
+using ShortUrl.Presentation.Attributes;
 
 namespace ShortUrl.Presentation.Endpoints
 {
@@ -9,7 +10,7 @@ namespace ShortUrl.Presentation.Endpoints
     {
         public static void MapUpdateEndpoints(this WebApplication app)
         {
-            app.MapPost("/api/click/update", ClickUpdateEndpoint);
+            app.MapPost("/api/click/update", ClickUpdateEndpoint).WithMetadata(new SkipDeviceCheckAttribute());
             app.MapPost("/api/user/update", UserUpdateEndpoint);
         }
 
